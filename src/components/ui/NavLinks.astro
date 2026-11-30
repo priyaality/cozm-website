@@ -37,7 +37,7 @@ const here = withoutBase(Astro.url.pathname);
               ? // Header: the borders are always there, transparent, with 7px padding (9px in
                 // Figma minus the 2px rule) so nothing shifts when they appear.
                 'border-y-2 border-transparent py-[7px] text-(--nav-link) transition-colors duration-200 hover:border-(--nav-active) focus-visible:border-(--nav-active) focus-visible:outline-none aria-[current=page]:border-(--nav-active) aria-[current=page]:text-(--nav-active)'
-              : 'py-3',
+              : 'py-3 font-[450] tracking-normal',
           ]}
         >
           {link.label}

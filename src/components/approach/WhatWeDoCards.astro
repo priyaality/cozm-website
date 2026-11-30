@@ -61,6 +61,9 @@ const { items } = Astro.props;
               class="wwd-cards__item font-body text-title whitespace-pre-line text-brick-red/60 lg:text-headline"
             >
               {item.name}
+              {item.subtitle && (
+                <span class="wwd-cards__sub block pt-1 text-body text-butter italic">{item.subtitle}</span>
+              )}
               <span class="sr-only">: {item.description}</span>
             </li>
           ))
@@ -77,6 +80,17 @@ const { items } = Astro.props;
   }
   .wwd-cards__item[data-active] {
     color: var(--color-butter);
+  }
+  .wwd-cards__sub {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.15s ease-out,
+      visibility 0.15s;
+  }
+  .wwd-cards__item[data-active] .wwd-cards__sub {
+    opacity: 1;
+    visibility: visible;
   }
   /* Desktop: 56px, or less so the longest line ("Brand & content strategy",
      ~11.2em) fits the five-column list on one line. */

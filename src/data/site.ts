@@ -384,12 +384,13 @@ export const approachSteps: ApproachStep[] = [
   },
 ];
 
-/** "On day 91, you'll have:" — what the team is left with. */
+/** "By day 90, you'd get:" — what the team is left with. */
 export const dayNinetyOne = [
-  'A written playbook of workflows, templates and quality checks.',
-  'A publishing schedule your team can keep up, and the numbers to track.',
-  'Your own format, with the idea, voice and first episodes made alongside your team.',
-  'A team that has already produced episodes themselves.',
+  '5-6 content pieces, produced, and released by us',
+  'A clear creative and operational strategy for your content IP going forward',
+  'An adept in-house team fully capable of producing your content at low cost, seamlessly',
+  'A content IP you own for perpetuity that keeps compounding your brand',
+  'Lifelong free advice and consulting from COZM :-)',
 ];
 
 /** Typical agency vs Cozm comparison table. */
@@ -412,6 +413,8 @@ export const agencyComparison = {
 
 export interface Offering {
   name: string;
+  /** Optional subtitle shown under the name only while this offering is active. */
+  subtitle?: string;
   /** One line, shown when this offering is highlighted. */
   description: string;
   /** Clients for this offering ("Clients include:" logos under the description). Empty hides the row. */
@@ -451,6 +454,7 @@ export const offerings: Offering[] = [
   },
   {
     name: 'Consulting for\nindividual creators',
+    subtitle: 'especially for beginners!',
     description:
       'A series of weekly consulting calls for a month with Palash Kulkarni for individuals wanting to create content. By the end of the month, you will have your very own content property, the first few content pieces created and released, and a clear path forward for creating content consistently.',
     clients: [],

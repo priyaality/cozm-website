@@ -54,11 +54,11 @@
   --text-display--letter-spacing: -0.06em;
   --text-display--font-weight: 600;
 
-  /* headline — section headings. 56 / 100% / -3% / 600 */
+  /* headline — section headings. 56 / 100% / -3% / 550 */
   --text-headline: clamp(2.25rem, 1.65rem + 2.4vw, 3.5rem);
   --text-headline--line-height: 1;
   --text-headline--letter-spacing: -0.03em;
-  --text-headline--font-weight: 600;
+  --text-headline--font-weight: 550;
 
   /* strip — the names on the "What we do" accordion's strips (/approach), set
      on their side. 72 / 100% / -4% / 600; scales with the viewport width
