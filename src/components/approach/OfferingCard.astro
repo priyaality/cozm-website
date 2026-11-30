@@ -60,7 +60,7 @@ const maxLogoHeight = Math.max(...Object.values(clientLogos).map((logo) => logo.
     <p class:list={[accordion ? 'text-body' : 'text-lead', 'text-butter']}>{item.description}</p>
     {
       item.clients.length > 0 && (
-        <div class:list={['flex flex-col', accordion ? 'gap-2' : 'gap-4']}>
+        <div class="flex flex-col gap-2">
           <p class="text-label text-butter-60 uppercase">Clients include:</p>
           <div
             class="offering-card__logos flex flex-wrap items-center gap-x-[26px] gap-y-3"
