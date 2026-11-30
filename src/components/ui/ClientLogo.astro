@@ -16,23 +16,31 @@ const { logo, alt = logo.name, class: className } = Astro.props;
 ---
 
 <span
-  class:list={['client-logo relative block shrink-0 overflow-hidden', className]}
-  style={`--w: ${logo.width}px; --h: ${logo.height}px`}
+  class:list={['client-logo-wrap block shrink-0', className]}
+  style={[logo.padTop && `--pt: ${logo.padTop}px`, logo.padBottom && `--pb: ${logo.padBottom}px`]
+    .filter(Boolean)
+    .join('; ') || undefined}
 >
-  <img
-    src={logo.src.src}
-    width={logo.src.width}
-    height={logo.src.height}
-    alt={alt}
-    style={logo.crop &&
-      `width: ${logo.crop.w}%; height: ${logo.crop.h}%; left: ${logo.crop.left}%; top: ${logo.crop.top}%`}
-    class:list={['block max-w-none', logo.crop ? 'absolute' : 'size-full']}
-    loading="lazy"
-    decoding="async"
-  />
+  <span class="client-logo relative block overflow-hidden" style={`--w: ${logo.width}px; --h: ${logo.height}px`}>
+    <img
+      src={logo.src.src}
+      width={logo.src.width}
+      height={logo.src.height}
+      alt={alt}
+      style={logo.crop &&
+        `width: ${logo.crop.w}%; height: ${logo.crop.h}%; left: ${logo.crop.left}%; top: ${logo.crop.top}%`}
+      class:list={['block max-w-none', logo.crop ? 'absolute' : 'size-full']}
+      loading="lazy"
+      decoding="async"
+    />
+  </span>
 </span>
 
 <style>
+  .client-logo-wrap {
+    padding-top: calc(var(--pt, 0px) * var(--logo-scale, 1));
+    padding-bottom: calc(var(--pb, 0px) * var(--logo-scale, 1));
+  }
   .client-logo {
     width: calc(var(--w) * var(--logo-scale, 1));
     height: calc(var(--h) * var(--logo-scale, 1));

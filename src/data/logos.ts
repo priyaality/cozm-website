@@ -6,6 +6,8 @@ import autoX from '../assets/logos/autox.svg';
 import cokeStudio from '../assets/logos/coke-studio.png';
 import capMint from '../assets/logos/capmint.png';
 import paisaSmart from '../assets/logos/paisasmart.svg';
+import theCraft from '../assets/logos/the-craft.svg';
+import uncovered from '../assets/logos/uncovered.svg';
 
 /**
  * Client logos (butter, for brick red / black backgrounds), at their Figma
@@ -19,10 +21,13 @@ export interface ClientLogo {
   width: number;
   height: number;
   crop?: { w: number; h: number; left: number; top: number };
+  /** Optical vertical padding (px at scale 1) to align baselines in logo rows. */
+  padTop?: number;
+  padBottom?: number;
 }
 
 export const clientLogos = {
-  luminary: { src: luminary, name: 'Luminary', width: 202.377, height: 44.8 },
+  luminary: { src: luminary, name: 'Luminary', width: 202.377, height: 44.8, padBottom: 6 },
   myMuse: { src: myMuse, name: 'MyMuse', width: 104, height: 45, crop: { w: 101.54, h: 99.56, left: -1.09, top: 0 } },
   audible: { src: audible, name: 'Audible', width: 131, height: 55 },
   autoX: { src: autoX, name: 'autoX', width: 121.2, height: 38.4 },
@@ -39,8 +44,22 @@ export const clientLogos = {
     width: 152,
     height: 44,
     crop: { w: 99.07, h: 145.2, left: 0.66, top: -16.69 },
+    padTop: 6,
   },
   paisaSmart: { src: paisaSmart, name: 'PaisaSmart', width: 229.682, height: 38.4 },
+  theCraft: { src: theCraft, name: 'The Craft', width: 92, height: 42, padBottom: 6 },
+  uncovered: { src: uncovered, name: 'Uncovered with Suketu Shah', width: 142, height: 34 },
 } satisfies Record<string, ClientLogo>;
 
 export type ClientLogoKey = keyof typeof clientLogos;
+
+/** Partner logos shown in the homepage ticker (excludes COZM Originals like The Craft). */
+export const tickerLogos: ClientLogo[] = [
+  clientLogos.luminary,
+  clientLogos.myMuse,
+  clientLogos.audible,
+  clientLogos.autoX,
+  clientLogos.cokeStudio,
+  clientLogos.capMint,
+  clientLogos.paisaSmart,
+];

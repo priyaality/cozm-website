@@ -30,7 +30,7 @@ export const homeStatement = [
   'Cozm is a media studio that helps brands build original media for India’s top 10%.',
   'Attention is a prized asset. Short-form content leases your customer’s attention. Long-form owns it.',
   'This is the crux of brand building through content today.',
-  'Our team are creatives with backgrounds in business and technology. We understand creativity, and we understand business.',
+  'Our team includes creatives with backgrounds in business and technology. We understand creativity, and we understand business.',
 ];
 
 /**
@@ -432,38 +432,31 @@ export interface Offering {
 export const offerings: Offering[] = [
   {
     name: 'Podcasts',
-    description: 'Narrative and conversation podcasts. Format, research, recording, edit, mix and release.',
-    clients: ['audible', 'autoX', 'cokeStudio'],
+    description:
+      'Narrative and conversation podcasts. End-to-end: Conceptualization, research, production, editing, mixing, marketing and release.',
+    clients: ['myMuse', 'autoX', 'audible', 'luminary', 'uncovered'],
   },
   {
     name: 'Documentaries',
     description: 'Long-form and short documentaries, from research and script through shoot, edit and finishing.',
-    clients: ['capMint'],
+    clients: ['capMint', 'theCraft'],
   },
   {
-    name: 'YouTube & short-form',
+    name: 'Video essays',
     description:
-      'Channels, explainers and Shorts, with the packaging, cadence and production setup to keep them going.',
+      'Long-form video essays (think Veritasium). Includes research, scripting, production, editing, release.',
     clients: ['paisaSmart'],
   },
   {
-    name: 'Format & IP',
-    description: 'Original formats your brand owns: the idea, structure and voice, built to run for years.',
-    clients: [],
+    name: 'Brand & content strategy',
+    description:
+      'Pure-play brand and content strategy for your company. Discovery of voice, design language, tone — your interface to the world.',
+    clients: ['cokeStudio'],
   },
   {
-    name: 'Content strategy',
-    description: 'What to make, for whom and why, and how it ties back to the business.',
+    name: 'Consulting for\nindividual creators',
+    description:
+      'A series of weekly consulting calls for a month with Palash Kulkarni for individuals wanting to create content. By the end of the month, you will have your very own content property, the first few content pieces created and released, and a clear path forward for creating content consistently.',
     clients: [],
-  },
-  {
-    name: 'Launch & publishing',
-    description: 'Release plans, platforms, thumbnails, titles and distribution, so the work finds its audience.',
-    clients: [],
-  },
-  {
-    name: 'In-house teams',
-    description: 'Hiring, training and workflows, so your own team can keep making it after we leave.',
-    clients: ['paisaSmart'],
   },
 ];

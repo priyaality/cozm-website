@@ -58,7 +58,7 @@ const { items } = Astro.props;
             <li
               data-wwd-item
               data-active={i === 0 ? '' : undefined}
-              class="wwd-cards__item text-title text-brick-red/60 lg:text-headline lg:whitespace-nowrap"
+              class="wwd-cards__item font-body text-title whitespace-pre-line text-brick-red/60 lg:text-headline"
             >
               {item.name}
               <span class="sr-only">: {item.description}</span>
@@ -78,13 +78,13 @@ const { items } = Astro.props;
   .wwd-cards__item[data-active] {
     color: var(--color-butter);
   }
-  /* Desktop: 56px, or less so the longest name ("YouTube & short-form",
-     ~10.1em) fits the five-column list on one line. */
+  /* Desktop: 56px, or less so the longest line ("Brand & content strategy",
+     ~11.2em) fits the five-column list on one line. */
   @media (min-width: 64rem) {
     .wwd-cards__item {
       font-size: min(
         var(--text-headline),
-        ((100vw - 2 * var(--spacing-gutter) - 11 * var(--spacing-column-gap)) / 12 * 5 + 4 * var(--spacing-column-gap)) / 10.3
+        ((100vw - 2 * var(--spacing-gutter) - 11 * var(--spacing-column-gap)) / 12 * 5 + 4 * var(--spacing-column-gap)) / 11.2
       );
     }
   }

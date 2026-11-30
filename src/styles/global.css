@@ -33,14 +33,14 @@
 
   /* ---------- Font families ---------- */
   /* Faces are declared in src/components/head/Fonts.astro (self-hosted).
-     Heading and body: Plus Jakarta Sans and DM Sans, each followed by a
-     metric-matched local fallback (shown until the web font loads). The font
-     picker (dev and the review deploy; see src/components/dev/enabled.ts) can swap either at runtime by setting these on <html>.
+     Heading and body: Sora and Satoshi. The font picker (dev and the review
+     deploy; see src/components/dev/enabled.ts) can swap either at runtime by
+     setting these on <html>.
      Headings are the display, headline, strip and title styles (see the base layer);
      everything else is body. --font-sans is left at Tailwind's default:
      nothing uses it, and <html> sets --font-body. */
-  --font-heading: "Plus Jakarta Sans Variable", "Plus Jakarta Sans Fallback", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "DM Sans Variable", "DM Sans Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Sora Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Satoshi Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
   /* Figma uses "Figma Hand", which isn't on Google Fonts. Caveat is the stand-in. */
   --font-hand: "Caveat", "Figma Hand", cursive;
@@ -156,7 +156,7 @@
   /* Heading styles use the heading face (a font-* utility still overrides).
      For a heading font with an optical-size axis, it's pinned to a display
      size so small headings match large ones; fonts without the axis (like
-     the default, Plus Jakarta Sans) ignore it. */
+     the default, Sora) ignore it. */
   .text-display,
   .text-headline,
   .text-strip,

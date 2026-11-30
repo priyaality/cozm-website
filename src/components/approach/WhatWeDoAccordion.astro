@@ -44,7 +44,7 @@ const id = (i: number, part: string) => `wwd-accordion-${i}-${part}`;
       <h2 id="what-we-do-accordion" class="text-title text-butter uppercase">What we do</h2>
     </div>
 
-    <ul class="wwd-acc__list flex min-w-0 flex-1 flex-col lg:flex-row">
+    <ul class="wwd-acc__list flex min-w-0 flex-1 flex-col lg:flex-row" style={`--count: ${items.length}`}>
       {
         items.map((item, i) => (
           <li data-wwd-acc-item data-open={i === 0 ? '' : undefined} class="wwd-acc__item flex min-w-0 flex-col lg:flex-row">
@@ -57,7 +57,7 @@ const id = (i: number, part: string) => `wwd-accordion-${i}-${part}`;
                 data-wwd-acc-header
                 class="wwd-acc__header flex cursor-pointer py-4 text-left lg:flex-col lg:items-center lg:justify-end lg:px-2"
               >
-                <span class="wwd-acc__name text-title lg:text-strip">{item.name}</span>
+                <span class="wwd-acc__name font-body text-title lg:text-strip">{item.name}</span>
               </button>
             </h3>
             <div
@@ -196,7 +196,7 @@ const id = (i: number, part: string) => `wwd-accordion-${i}-${part}`;
       height: 100%;
     }
     .wwd-acc__card {
-      width: calc(100cqw - 7 * var(--strip) - 6px);
+      width: calc(100cqw - var(--count) * var(--strip) - (var(--count) - 1) * 1px);
     }
   }
 

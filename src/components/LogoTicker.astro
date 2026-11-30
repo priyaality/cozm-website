@@ -8,7 +8,7 @@
  * Logo boxes are the Figma sizes (70% on small screens); see src/data/logos.ts.
  */
 import ClientLogo from './ui/ClientLogo.astro';
-import { clientLogos } from '../data/logos';
+import { tickerLogos } from '../data/logos';
 
 interface Props {
   /** Seconds for one full pass of the row. Higher is slower. */
@@ -17,7 +17,7 @@ interface Props {
 
 const { duration = 40 } = Astro.props;
 
-const logos = Object.values(clientLogos);
+const logos = tickerLogos;
 ---
 
 <section data-tone="red" class="logo-ticker flex flex-col gap-4 bg-brick-red pb-4 text-butter" aria-labelledby="built-with">
