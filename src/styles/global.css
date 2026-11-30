@@ -80,11 +80,11 @@
   --text-lead--letter-spacing: -0.02em;
   --text-lead--font-weight: 500;
 
-  /* body — paragraph copy. 20 / 120% / -2% / regular */
+  /* body — paragraph copy. 20 / 120% / -2% / 450 */
   --text-body: clamp(1.125rem, 1.075rem + 0.2vw, 1.25rem);
   --text-body--line-height: 1.2;
   --text-body--letter-spacing: -0.02em;
-  --text-body--font-weight: 400;
+  --text-body--font-weight: 450;
 
   /* button-text (large button labels, ticker items, table headings) is a utility below the theme. */
 
@@ -93,7 +93,7 @@
   --text-small: 1rem;
   --text-small--line-height: 1.2;
   --text-small--letter-spacing: -0.02em;
-  --text-small--font-weight: 400;
+  --text-small--font-weight: 450;
 
   --text-nav: 1rem;
   --text-nav--line-height: 1.1;
@@ -106,11 +106,11 @@
   --text-label--letter-spacing: -0.02em;
   --text-label--font-weight: 600;
 
-  /* caption — legal / small print. 14 / 110% / -2% / regular */
+  /* caption — legal / small print. 14 / 110% / -2% / 450 */
   --text-caption: 0.875rem;
   --text-caption--line-height: 1.1;
   --text-caption--letter-spacing: -0.02em;
-  --text-caption--font-weight: 400;
+  --text-caption--font-weight: 450;
 
   /* ---------- Spacing ---------- */
   --spacing-gutter: clamp(1.25rem, -0.25rem + 6vw, 5rem); /* page side padding: 80px at desktop */
