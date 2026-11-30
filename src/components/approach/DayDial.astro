@@ -30,8 +30,8 @@ interface Props {
 const { steps, segment = '80svh' } = Astro.props;
 /** Two-column template shared by the wheel layer and every phase, so they line up. */
 const cols = 'grid grid-cols-[5rem_minmax(0,1fr)] gap-x-column-gap lg:grid-12';
-/** The "DAY / 01" block: right-aligned in the first column, just inside the wheel. */
-const dayClass = 'flex flex-col justify-self-end pr-6 lg:col-span-5 lg:w-[calc(102px+2.5rem)] lg:pr-10';
+/** The "DAY / 01" block: right-aligned in the first column, inside the wheel with breathing room from the ticks. */
+const dayClass = 'flex flex-col justify-self-end pr-8 lg:col-span-5 lg:pr-10';
 ---
 
 <section
@@ -62,7 +62,7 @@ const dayClass = 'flex flex-col justify-self-end pr-6 lg:col-span-5 lg:w-[calc(1
          Screen readers get each phase's own day below instead. -->
     <div class:list={[cols, 'day-dial__counter pointer-events-none absolute inset-0 items-center']} aria-hidden="true">
       <p class={dayClass}>
-        <span class="text-nav font-semibold text-black-muted">DAY</span>
+        <span class="pl-1.5 text-nav font-semibold text-black-muted">DAY</span>
         <span data-dial-day class="text-right text-display tabular-nums">{steps[0].day}</span>
       </p>
     </div>
@@ -72,14 +72,10 @@ const dayClass = 'flex flex-col justify-self-end pr-6 lg:col-span-5 lg:w-[calc(1
         steps.map((step, i) => (
           <li data-dial-phase data-day={Number(step.day)} data-current={i === 0 ? '' : undefined} class:list={[cols, 'day-dial__phase items-center']}>
             <p class:list={[dayClass, 'day-dial__day']}>
-              <span class="text-nav font-semibold text-black-muted">DAY</span>
+              <span class="pl-1.5 text-nav font-semibold text-black-muted">DAY</span>
               <span class="text-right text-display">{step.day}</span>
             </p>
-            <div class="flex flex-col gap-1 lg:col-span-7">
-              <h2 class="text-title">{step.title}</h2>
-              <p class="max-w-[322px] text-body text-black-muted">{step.description}</p>
-              <p class="max-w-[322px] text-body text-brick-red italic">{step.agency}</p>
-            </div>
+            <p class="max-w-[430px] text-lead lg:col-span-7">{step.description}</p>
           </li>
         ))
       }
@@ -160,8 +156,12 @@ const dayClass = 'flex flex-col justify-self-end pr-6 lg:col-span-5 lg:w-[calc(1
 <script>
   import { trackScrollProgress } from '../../scripts/scroll-progress';
 
-  /** Rotation per phase. Negative = anticlockwise, so the visible right-hand edge moves up as you scroll down. */
-  const TURN_DEG = -90;
+  /**
+   * Map a milestone day (1–90) to its notch angle on the 180-tick (2°) wheel:
+   * 3° per day, snapped to the nearest even degree (0°, 30°, 44°, 134°, 180°, 270°).
+   * Negated on render so the wheel turns anticlockwise (right-hand edge moves up on scroll down).
+   */
+  const dayAngle = (day: number) => (day <= 1 ? 0 : Math.floor((day * 3) / 2) * 2);
 
   const motionOK = window.matchMedia('(prefers-reduced-motion: no-preference)');
 
@@ -171,8 +171,9 @@ const dayClass = 'flex flex-col justify-self-end pr-6 lg:col-span-5 lg:w-[calc(1
     const counter = root.querySelector<HTMLElement>('[data-dial-day]');
     const phases = [...root.querySelectorAll<HTMLElement>('[data-dial-phase]')];
     if (!wheel || !stage || !counter || phases.length < 2) return;
-    /** The day each phase starts on (1, 30, 60, 90); the wheel is at that phase's 90° mark on that day. */
+    /** The day each phase starts on, and its corresponding notch angle on the wheel. */
     const marks = phases.map((phase) => Number(phase.dataset.day));
+    const angles = marks.map(dayAngle);
     const turns = phases.length - 1;
     let cancel: VoidFunction | undefined;
     let current = 0;
@@ -186,13 +187,15 @@ const dayClass = 'flex flex-col justify-self-end pr-6 lg:col-span-5 lg:w-[calc(1
       current = index;
     };
 
-    /** t = 0 … turns: how far the wheel has turned, in quarter turns (1 = 90°, day 30). */
+    /** t = 0 … turns: progress across the phase segments (one segment per phase transition). */
     const render = (t: number) => {
-      wheel.style.transform = `rotate(${t * TURN_DEG}deg)`;
-
-      // Day: counts evenly between the marks (1 → 30 over the first turn, 30 → 60 …).
       const k = Math.min(Math.floor(t), turns - 1);
-      const day = Math.floor(marks[k] + (marks[k + 1] - marks[k]) * (t - k) + 1e-6);
+      const frac = t - k;
+      const deg = angles[k] + (angles[k + 1] - angles[k]) * frac;
+      wheel.style.transform = `rotate(${-deg}deg)`;
+
+      // Day: counts evenly between the marks across each segment.
+      const day = Math.floor(marks[k] + (marks[k + 1] - marks[k]) * frac + 1e-6);
       counter.textContent = String(day).padStart(2, '0');
 
       // Text: the last phase whose start day has been reached.

@@ -353,38 +353,34 @@ export const team = {
 export interface ApproachStep {
   /** Day of the 90-day programme, shown as a large numeral (e.g. '01'). */
   day: string;
-  title: string;
   description: string;
-  /** How the same step goes with an agency, shown below the description. */
-  agency: string;
 }
 
-/** The four phases shown on the dial, one per 90° turn. */
+/** The six milestones shown on the dial (notches at 0°, 30°, 44°, 134°, 180°, 270°). */
 export const approachSteps: ApproachStep[] = [
   {
     day: '01',
-    title: 'Create the format',
-    description: 'We work out the idea, format, and voice with you and your team.',
-    agency: 'With an agency, you only get what they make.',
+    description: 'We conceptualize and co-create the IP with your in-house team.',
   },
   {
-    day: '30',
-    title: 'Train the team',
-    description: 'Your team starts leading production, and we coach them through each episode until they’re confident.',
-    agency: 'With an agency, your team never learns how.',
+    day: '10',
+    description: 'We begin testing, mock shoots, and rough production.',
+  },
+  {
+    day: '15',
+    description: 'We start full production and release the first 5 to 8 content pieces, end to end.',
+  },
+  {
+    day: '45',
+    description: 'We identify and hire in-house talent from our database of high-quality creatives.',
   },
   {
     day: '60',
-    title: 'Set up workflows',
-    description:
-      'We put the templates, quality checks and publishing schedule in place, and write them down so nothing depends on us.',
-    agency: 'With an agency, your team watches from the sidelines.',
+    description: 'We transfer our knowledge and skills to your in-house team.',
   },
   {
     day: '90',
-    title: 'Hand it over',
-    description: 'Your team runs it on its own, and each new episode costs less to make than the last.',
-    agency: 'With an agency, your team only signs off on their work.',
+    description: 'We leave.',
   },
 ];
 
