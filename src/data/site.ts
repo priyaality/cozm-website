@@ -396,15 +396,11 @@ export const dayNinetyOne = [
 /** Typical agency vs Cozm comparison table. */
 export const agencyComparison = {
   heading: 'Media only pays off if you keep showing up, and that’s hard to do through an agency.',
-  intro: [
-    'The brands that win with media show up every week, for years. That’s hard when your voice lives inside someone else’s company, where you pay their margin and their team gets better instead of yours.',
-    'Built in-house, the capability compounds: each episode gets easier and cheaper to make, and over time your media becomes one of your biggest advantages.',
-  ],
   columns: ['A typical agency', 'Cozm'] as const,
   rows: [
     ['Stays as long as you pay', 'Works with you for 90 days'],
     ['Only delivers the episodes', 'Delivers the episodes and the skills to make more'],
-    ['Their team learns the craft', 'Your team learns the craft'],
+    ['Their team learns the craft', 'Your team learns the craft, or we help you hire within your budget'],
     ['Costs keep growing', 'Each episode gets cheaper to make'],
     ['Works to keep you coming back', 'Works to make you independent'],
     ['After day 90, sends another invoice', 'After day 90, your team runs it'],

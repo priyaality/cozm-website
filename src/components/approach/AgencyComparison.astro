@@ -1,7 +1,7 @@
 ---
 /**
- * AgencyComparison — heading, two intro paragraphs (6/6 split), then a
- * two-column comparison table: "A typical agency" vs "Cozm".
+ * AgencyComparison — heading, then a two-column comparison table:
+ * "A typical agency" vs "Cozm".
  *
  * A real <table>, so screen readers announce each row against its column
  * header. Columns and rows are 16px apart (border-spacing, cancelled at the
@@ -9,16 +9,11 @@
  */
 import { agencyComparison } from '../../data/site';
 
-const { heading, intro, columns, rows } = agencyComparison;
+const { heading, columns, rows } = agencyComparison;
 ---
 
 <section class="border-t border-black bg-butter px-gutter py-section">
-  <div class="flex flex-col gap-4">
-    <h2 class="text-headline">{heading}</h2>
-    <div class="grid gap-4 lg:grid-cols-2">
-      {intro.map((paragraph) => <p class="text-body">{paragraph}</p>)}
-    </div>
-  </div>
+  <h2 class="text-headline">{heading}</h2>
 
   <div class="mt-10">
     <table class="-m-4 w-[calc(100%+2rem)] table-fixed border-separate border-spacing-4 text-left">
