@@ -25,7 +25,7 @@
  */
 import Button from '../ui/Button.astro';
 import arrowUpRight from '../../assets/icons/arrow-up-right.svg';
-import { projectLinks, type WorkProject } from '../../data/site';
+import { projectLinks, workSlug, type WorkProject } from '../../data/site';
 
 interface Props {
   projects: WorkProject[];
@@ -55,7 +55,12 @@ const first = projects[0].video;
         const links = projectLinks(project);
         const main = links[0];
         return (
-          <div data-work-item data-open={i === 0 ? '' : undefined} class="work-acc__item flex flex-col pt-2 first:pt-0">
+          <div
+            data-work-item
+            data-slug={workSlug(project.item.title)}
+            data-open={i === 0 ? '' : undefined}
+            class="work-acc__item flex flex-col pt-2 first:pt-0"
+          >
             <!-- The header: always shown. -->
             <div class="work-acc__line flex items-center gap-4 pb-2 text-caption leading-[1.3] font-[450] tracking-normal">
               <button
@@ -301,6 +306,16 @@ const first = projects[0].video;
       });
       current = index;
     };
+
+    // Deep-link support: /work?project=<slug> or /work#<slug> opens that project's accordion.
+    const requested = new URLSearchParams(location.search).get('project') || location.hash.slice(1);
+    if (requested) {
+      const initial = items.findIndex((item) => item.dataset.slug === requested);
+      if (initial > 0) {
+        open(initial);
+        void show?.(initial);
+      }
+    }
 
     items.forEach((item, i) => {
       const header = item.querySelector<HTMLElement>('[data-work-header]');

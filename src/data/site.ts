@@ -74,6 +74,13 @@ export const services = [
   'In-house teams',
 ];
 
+/** URL slug for a work project (used to deep-link into /work?project=<slug>). */
+export const workSlug = (title: string) =>
+  title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+
 export type WorkItem = {
   title: string;
   description: string;
@@ -120,6 +127,23 @@ export const featuredWork: WorkItem[] = [
     video: withBase('/video/work/paisasmart.mp4'),
   },
 ];
+
+export interface HeroPlaylistItem {
+  title: string;
+  subtitle: string;
+  src: string;
+  workHref: string;
+}
+
+/** Hero player playlist: all Featured work reels, starting with The Uncovered Podcast. */
+export const heroPlaylist: HeroPlaylistItem[] = featuredWork
+  .filter((item): item is WorkItem & { video: string } => Boolean(item.video))
+  .map((item) => ({
+    title: item.title,
+    subtitle: 'Produced by Cozm',
+    src: item.video,
+    workHref: withBase(`/work?project=${workSlug(item.title)}`),
+  }));
 
 /* ---------- Work page ---------- */
 

@@ -3,78 +3,63 @@
  * HeroPlayer — full-viewport hero whose intro doubles as the site's loading
  * animation. Scrolling is locked until it finishes:
  *
- *   1. A music-player card fades in. Its thumbnail is the hero video, paused.
+ *   1. A music-player card fades in. Its thumbnail is the first playlist video, paused.
  *   2. The card scales up around the thumbnail until the thumbnail covers the
  *      viewport (the frame and controls move off-screen and fade out).
  *   3. The video plays (muted, looping).
  *   4. The "now playing" card (bottom-left) and the site header fade in.
  *   5. The scroll-down button (bottom-right) fades in, then scrolling unlocks.
  *
- * State lives on <html>: `.hero-header-in` shows the header, `.hero-intro-done`
- * unlocks scrolling. A failsafe unlocks everything after 10s if the sequence
- * fails. The video is the same element throughout, so there's no jump when it
- * starts. The intro plays once per visit: after it has run, coming back to the
- * home page in the same tab (sessionStorage) goes straight to the playing video.
- * It's also skipped with prefers-reduced-motion, or when the URL has a #hash (a
- * deep link). Without JS the card is shown unexpanded and the
- * page scrolls normally (the video only preloads metadata; the script asks for
- * the rest).
+ * The "now playing" card cycles through the Featured work playlist with
+ * prev/next navigation, play/pause, a functional wavy seek bar, and a title
+ * link that opens /work with that project's accordion expanded.
  */
 import PlayerCard from './PlayerCard.astro';
 import NowPlaying from './NowPlaying.astro';
 import Button from '../ui/Button.astro';
-
-interface VideoSource {
-  src: string;
-  type: string;
-}
+import type { HeroPlaylistItem } from '../../data/site';
 
 interface Props {
-  /** Encodings of the same video, best first; the browser plays the first it supports. */
-  sources?: VideoSource[];
-  poster?: string;
-  /** Seconds into the video to show first and start playing from (media fragment #t=). */
-  startAt?: number;
-  title: string;
-  subtitle: string;
-  /** Fallback total time for the player card; replaced by the video's real duration. */
-  duration: string;
+  /** Playlist of videos to cycle through, starting with index 0. */
+  playlist: HeroPlaylistItem[];
+  /** Fallback total time for the loading player card; replaced by the video's real duration. */
+  duration?: string;
   /** Element id the scroll-down button scrolls to. */
   next: string;
 }
 
-const { sources = [], poster, startAt, title, subtitle, duration, next } = Astro.props;
-const withStart = (src: string) => (startAt ? `${src}#t=${startAt}` : src);
+const { playlist, duration = '0:30', next } = Astro.props;
+const first = playlist[0];
 ---
 
 <!-- Sand while the player card loads; the video covers it once expanded. -->
-<div data-hero data-hero-player class="relative h-svh overflow-hidden bg-butter">
+<div
+  data-hero
+  data-hero-player
+  data-playlist={JSON.stringify(playlist)}
+  class="relative h-svh overflow-hidden bg-butter"
+>
   <div class="absolute inset-0 grid place-items-center">
-    <PlayerCard title={title} subtitle={subtitle} duration={duration}>
-      {
-        sources.length > 0 && (
-          <video
-            data-hero-video
-            class="absolute inset-0 size-full object-cover"
-            muted
-            loop
-            playsinline
-            preload="metadata"
-            poster={poster}
-            disablepictureinpicture
-            aria-hidden="true"
-          >
-            {sources.map((s) => (
-              <source src={withStart(s.src)} type={s.type} />
-            ))}
-          </video>
-        )
-      }
+    <PlayerCard title={first.title} subtitle={first.subtitle} duration={duration}>
+      <video
+        data-hero-video
+        src={first.src}
+        class="absolute inset-0 size-full object-cover"
+        muted
+        playsinline
+        preload="metadata"
+        disablepictureinpicture
+        aria-hidden="true"></video>
     </PlayerCard>
   </div>
 
-  <div class="hero-reveal absolute bottom-6 left-gutter max-w-[calc(100%-2*var(--spacing-gutter)-4.5rem)] sm:max-w-sm">
-    <NowPlaying title={title} subtitle={subtitle} poster={poster} />
+  <!-- Fades in to black while switching between playlist videos (like /originals). -->
+  <div data-hero-fade aria-hidden="true" class="hero-player__fade pointer-events-none absolute inset-0 bg-black opacity-0"></div>
+
+  <div
+    class="hero-reveal absolute bottom-6 left-gutter w-[min(22rem,calc(100vw-2*var(--spacing-gutter)-4.5rem))] sm:w-[24rem]"
+  >
+    <NowPlaying title={first.title} subtitle={first.subtitle} workHref={first.workHref} />
   </div>
 
   <Button
@@ -121,9 +106,24 @@ const withStart = (src: string) => (startAt ? `${src}#t=${startAt}` : src);
     opacity: 0;
     visibility: hidden;
   }
+
+  .hero-player__fade {
+    transition: opacity 0.45s ease-in-out; /* FADE_MS in video-switch.ts */
+  }
+  .hero-player__fade[data-on] {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-player__fade {
+      transition: none;
+    }
+  }
 </style>
 
 <script>
+  import type { HeroPlaylistItem } from '../../data/site';
+  import { videoSwitcher } from '../../scripts/video-switch';
+
   // Web Animations API, no library. The easings are the cubic-béziers the intro
   // was designed with in Motion.
   const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
@@ -133,8 +133,18 @@ const withStart = (src: string) => (startAt ? `${src}#t=${startAt}` : src);
   const MAX_LOADING_MS = 5000;
   const FAILSAFE_MS = 10000;
 
-  const hero = document.querySelector<HTMLElement>('[data-hero-player]');
-  if (hero) setUpHero(hero);
+  // Must match NowPlaying.astro's sine-wave geometry so the playhead dot tracks the curve.
+  const WAVE_W = 320;
+  const WAVE_H = 20;
+  const WAVE_PAD = 6;
+  const WAVE_CY = WAVE_H / 2;
+  const WAVE_AMP = 3.2;
+  const WAVE_CYCLES = 4;
+
+  const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, Math.max(0, ms)));
+
+  const heroEl = document.querySelector<HTMLElement>('[data-hero-player]');
+  if (heroEl) setUpHero(heroEl);
 
   function setUpHero(hero: HTMLElement) {
     const root = document.documentElement;
@@ -145,8 +155,17 @@ const withStart = (src: string) => (startAt ? `${src}#t=${startAt}` : src);
     const nowPlaying = hero.querySelector<HTMLElement>('[data-now-playing]');
     const nowPlayingWrap = nowPlaying?.closest<HTMLElement>('.hero-reveal');
     const video = hero.querySelector<HTMLVideoElement>('[data-hero-video]');
+    const fade = hero.querySelector<HTMLElement>('[data-hero-fade]');
     const durationLabel = hero.querySelector('[data-player-duration]');
     const toggle = hero.querySelector<HTMLButtonElement>('[data-now-playing-toggle]');
+    const prevBtn = hero.querySelector<HTMLButtonElement>('[data-now-playing-prev]');
+    const nextBtn = hero.querySelector<HTMLButtonElement>('[data-now-playing-next]');
+    const workLink = hero.querySelector<HTMLAnchorElement>('[data-now-playing-link]');
+    const titleEl = hero.querySelector<HTMLElement>('[data-now-playing-title]');
+    const subtitleEl = hero.querySelector<HTMLElement>('[data-now-playing-subtitle]');
+    const seekBar = hero.querySelector<HTMLElement>('[data-now-playing-seek]');
+    const seekClip = hero.querySelector<SVGRectElement>('[data-seek-clip]');
+    const seekDot = hero.querySelector<HTMLElement>('[data-seek-dot]');
 
     // Markup out of sync with this script: never leave the page hidden or locked.
     if (!card || !thumb || !chrome || !cue || !nowPlaying || !nowPlayingWrap) {
@@ -154,6 +173,17 @@ const withStart = (src: string) => (startAt ? `${src}#t=${startAt}` : src);
       root.classList.add('hero-header-in', 'hero-intro-done');
       return;
     }
+
+    const playlist: HeroPlaylistItem[] = JSON.parse(hero.dataset.playlist ?? '[]');
+    const show =
+      video && fade
+        ? videoSwitcher(
+            video,
+            fade,
+            playlist.map((item) => ({ src: item.src })),
+          )
+        : undefined;
+    let currentIndex = 0;
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     // The intro plays once per visit (per tab); storage can be blocked, so it's guarded.
@@ -191,8 +221,6 @@ const withStart = (src: string) => (startAt ? `${src}#t=${startAt}` : src);
     };
     if (!skipIntro) belowHero.forEach((el) => (el.inert = true));
 
-    const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, Math.max(0, ms)));
-
     /** Resolves once the video has enough data to play (or fails to load, so we never hang). */
     const videoReady = () =>
       new Promise<void>((resolve) => {
@@ -210,11 +238,10 @@ const withStart = (src: string) => (startAt ? `${src}#t=${startAt}` : src);
         const opts = { signal: listeners.signal };
         video.addEventListener('canplay', ready, opts);
         video.addEventListener('error', ready, opts);
-        // With <source> children, a failed load fires 'error' on the last <source>, not the video.
         video.querySelector('source:last-of-type')?.addEventListener('error', ready, opts);
       });
 
-    // Show the video's real length on the player card.
+    // Show the video's real length on the loading player card.
     const showDuration = () => {
       if (!video || !durationLabel || !Number.isFinite(video.duration)) return;
       const total = Math.round(video.duration);
@@ -226,9 +253,6 @@ const withStart = (src: string) => (startAt ? `${src}#t=${startAt}` : src);
 
     /** Transform that scales the card about the thumbnail's centre until the thumbnail covers the hero. */
     const coverTransform = () => {
-      // offset* values ignore transforms, so this measures the card's resting layout.
-      // thumb.offset* are measured from inside the card's border; transform-origin and
-      // card.offset* use its border box, so add the border width (clientLeft/Top).
       const cx = card.clientLeft + thumb.offsetLeft + thumb.offsetWidth / 2;
       const cy = card.clientTop + thumb.offsetTop + thumb.offsetHeight / 2;
       const scale =
@@ -250,16 +274,130 @@ const withStart = (src: string) => (startAt ? `${src}#t=${startAt}` : src);
       video.play().catch(() => {});
     };
 
-    const toggleLabel = toggle?.querySelector('[data-now-playing-label]');
+    /* ---------- Seek bar ---------- */
+    let seeking = false;
+    let rafId = 0;
+
+    const setSeekVisual = (progress: number) => {
+      const p = Math.min(1, Math.max(0, progress));
+      const x = WAVE_PAD + p * (WAVE_W - 2 * WAVE_PAD);
+      const y = WAVE_CY - WAVE_AMP * Math.sin(p * WAVE_CYCLES * Math.PI * 2);
+      seekClip?.setAttribute('width', x.toFixed(2));
+      if (seekDot) {
+        seekDot.style.left = `${(x / WAVE_W) * 100}%`;
+        seekDot.style.top = `${(y / WAVE_H) * 100}%`;
+      }
+      seekBar?.setAttribute('aria-valuenow', String(Math.round(p * 100)));
+    };
+
+    const syncSeek = () => {
+      if (!video || seeking) return;
+      const progress = Number.isFinite(video.duration) && video.duration > 0 ? video.currentTime / video.duration : 0;
+      setSeekVisual(progress);
+    };
+
+    const tickSeek = () => {
+      rafId = 0;
+      syncSeek();
+      if (video && !video.paused && !video.ended) {
+        rafId = requestAnimationFrame(tickSeek);
+      }
+    };
+
+    const startSeekLoop = () => {
+      if (!rafId) rafId = requestAnimationFrame(tickSeek);
+    };
+
+    const stopSeekLoop = () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    const progressFromClientX = (clientX: number) => {
+      if (!seekBar) return 0;
+      const rect = seekBar.getBoundingClientRect();
+      const padPx = (WAVE_PAD / WAVE_W) * rect.width;
+      const usable = rect.width - 2 * padPx;
+      if (usable <= 0) return 0;
+      return Math.min(1, Math.max(0, (clientX - rect.left - padPx) / usable));
+    };
+
+    const seekTo = (progress: number) => {
+      const p = Math.min(1, Math.max(0, progress));
+      setSeekVisual(p);
+      if (video && Number.isFinite(video.duration) && video.duration > 0) {
+        video.currentTime = p * video.duration;
+      }
+    };
+
+    seekBar?.addEventListener('pointerdown', (e) => {
+      seeking = true;
+      seekBar.setPointerCapture(e.pointerId);
+      seekTo(progressFromClientX(e.clientX));
+    });
+    seekBar?.addEventListener('pointermove', (e) => {
+      if (!seeking) return;
+      seekTo(progressFromClientX(e.clientX));
+    });
+    const endSeek = () => {
+      if (!seeking) return;
+      seeking = false;
+      syncSeek();
+    };
+    seekBar?.addEventListener('pointerup', endSeek);
+    seekBar?.addEventListener('pointercancel', endSeek);
+    seekBar?.addEventListener('keydown', (e) => {
+      if (!video || !Number.isFinite(video.duration) || video.duration <= 0) return;
+      const current = video.currentTime / video.duration;
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        seekTo(current + 0.05);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        seekTo(current - 0.05);
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        seekTo(0);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        seekTo(1);
+      }
+    });
+
+    /* ---------- Play / pause & playlist ---------- */
     const pauseIcon = toggle?.querySelector('[data-icon-pause]');
     const playIcon = toggle?.querySelector('[data-icon-play]');
     const syncToggle = () => {
       const paused = !video || video.paused;
-      if (toggleLabel) toggleLabel.textContent = paused ? 'Play' : 'Pause';
+      toggle?.setAttribute('aria-label', paused ? 'Play' : 'Pause');
       pauseIcon?.classList.toggle('hidden', paused);
       playIcon?.classList.toggle('hidden', !paused);
       nowPlaying.toggleAttribute('data-paused', paused);
+      if (paused) stopSeekLoop();
+      else startSeekLoop();
     };
+
+    const loadTrack = (index: number) => {
+      if (!video || playlist.length === 0) return;
+      currentIndex = (index + playlist.length) % playlist.length;
+      const item = playlist[currentIndex];
+      if (workLink) workLink.href = item.workHref;
+      if (titleEl) titleEl.textContent = item.title;
+      if (subtitleEl) subtitleEl.textContent = item.subtitle;
+      setSeekVisual(0);
+      if (show) void show(currentIndex);
+      else {
+        video.src = item.src;
+        video.load();
+        play();
+      }
+    };
+
+    prevBtn?.addEventListener('click', () => loadTrack(currentIndex - 1));
+    nextBtn?.addEventListener('click', () => loadTrack(currentIndex + 1));
+    video?.addEventListener('ended', () => loadTrack(currentIndex + 1));
 
     /** Intro animations still running, so the failsafe can stop them. */
     const running = new Set<Animation>();
@@ -348,7 +486,10 @@ const withStart = (src: string) => (startAt ? `${src}#t=${startAt}` : src);
     });
     video?.addEventListener('play', syncToggle);
     video?.addEventListener('pause', syncToggle);
+    video?.addEventListener('timeupdate', syncSeek);
+    video?.addEventListener('loadedmetadata', syncSeek);
     syncToggle();
+    syncSeek();
 
     cue.addEventListener('click', (event) => {
       const target = document.getElementById(cue.hash.slice(1));
