@@ -27,10 +27,9 @@ export const navLinks = [
  * scrolls. The first paragraph is the page's h1.
  */
 export const homeStatement = [
-  'Cozm is a media studio that helps brands build original media for India’s top 10%.',
-  'Attention is a prized asset. Short-form content leases your customer’s attention. Long-form owns it.',
-  'This is the crux of brand building through content today.',
-  'Our team includes creatives with backgrounds in business and technology. We understand creativity, and we understand business.',
+  'COZM is a media studio that builds content IPs for companies and creators.',
+  'We have produced Podcasts, documentary series, video essays and other long-form properties for D2C brands, Fintechs, SaaS cos., family offices and legacy creators.',
+  'Our teams are highly qualified creatives with backgrounds in business and technology. We understand content, and we understand business.',
 ];
 
 /**
@@ -82,6 +81,8 @@ export type WorkItem = {
   image?: ImageMetadata;
   /** CSS object-position reproducing the Figma crop. */
   position?: string;
+  /** Looping muted reel shown in the Featured work card. */
+  video?: string;
 };
 
 /** Featured work (home and approach), in this order. */
@@ -90,21 +91,25 @@ export const featuredWork: WorkItem[] = [
     title: 'The Uncovered Podcast',
     description: 'Philosophical conversations with India’s top business leaders.',
     image: uncovered,
+    video: withBase('/video/work/uncovered.mp4'),
   },
   {
     title: 'CapMint Stories',
     description: 'Documentaries chronicling human moments in the lives of India’s most popular traders and investors.',
     image: capmint,
     position: '21.2% 50%',
+    video: withBase('/video/work/capmint.mp4'),
   },
   {
     title: 'Musings',
     description: 'A Podcast series on pop-culture, dating and sex for MyMuse.',
+    video: withBase('/video/work/musings.mp4'),
   },
   {
     title: 'How I Masaba',
     description: 'Masaba Gupta speaks to the world’s most influential women in business, arts and philanthropy.',
     image: masaba,
+    video: withBase('/video/work/masaba.mp4'),
   },
   {
     title: 'PaisaSmart',
@@ -112,6 +117,7 @@ export const featuredWork: WorkItem[] = [
       'Video essays and Podcast series for Elixir Equities’ PaisaSmart, a mutual fund distribution platform.',
     image: paisasmart,
     position: '18.6% 50%',
+    video: withBase('/video/work/paisasmart.mp4'),
   },
 ];
 
@@ -174,8 +180,7 @@ export const workProjects: WorkProject[] = [
       },
     ],
     watch: 'https://www.youtube.com/@UncoveredwithSuketuShah',
-    // TODO: each project's own video; for now the placeholder (the Originals one).
-    video: heroVideo,
+    video: { src: withBase('/video/work/uncovered.mp4') },
   },
   {
     item: work('CapMint Stories'),
@@ -190,7 +195,7 @@ export const workProjects: WorkProject[] = [
       { label: 'Subscribers', value: COUNT_TBC },
     ],
     watch: 'https://www.youtube.com/@CapMintStories',
-    video: heroVideo,
+    video: { src: withBase('/video/work/capmint.mp4') },
   },
   {
     item: work('Musings'),
@@ -199,7 +204,7 @@ export const workProjects: WorkProject[] = [
       'Candid conversations featuring two star employees of MyMuse. The property was built with an objective to attract the best culture-fit employees to MyMuse. RIP Arman Ahluwalia <3',
     facts: [{ label: 'Views (till date)', value: COUNT_TBC }],
     watch: 'https://www.youtube.com/playlist?list=PLZQfh7ogITTKVADa-ohO41WQXhZinhsnv',
-    video: heroVideo,
+    video: { src: withBase('/video/work/musings.mp4') },
   },
   {
     item: work('How I Masaba'),
@@ -217,7 +222,7 @@ export const workProjects: WorkProject[] = [
     ],
     watch: 'https://www.youtube.com/playlist?list=PLjJcxDJbsFFnbhpNviAMv3iKYK9OXOoQP',
     listen: 'https://open.spotify.com/show/1BbbeOZBVAbcXWubGM5nHW',
-    video: heroVideo,
+    video: { src: withBase('/video/work/masaba.mp4') },
   },
   {
     item: work('PaisaSmart'),
@@ -231,7 +236,7 @@ export const workProjects: WorkProject[] = [
     ],
     credit: 'Built with COZM, run in-house since the handover',
     watch: 'https://www.youtube.com/@paisasmart',
-    video: heroVideo,
+    video: { src: withBase('/video/work/paisasmart.mp4') },
   },
 ];
 
@@ -282,7 +287,7 @@ export const originals: Original[] = [
       { label: 'Listen on Spotify', href: '#' },
       { label: 'Watch on YouTube', href: '#' },
     ],
-    video: heroVideo,
+    video: { src: withBase('/video/originals/all-risk-is-creative.mp4') },
   },
   {
     title: 'The Craft',
@@ -390,7 +395,7 @@ export const dayNinetyOne = [
   'A clear creative and operational strategy for your content IP going forward',
   'An adept in-house team fully capable of producing your content at low cost, seamlessly',
   'A content IP you own for perpetuity that keeps compounding your brand',
-  'Lifelong free advice and consulting from COZM :-)',
+  'Our success is tied to yours, so you get lifelong free advice and consulting from COZM :-)',
 ];
 
 /** Typical agency vs Cozm comparison table. */
@@ -434,19 +439,19 @@ export const offerings: Offering[] = [
   {
     name: 'Documentaries',
     description: 'Long-form and short documentaries, from research and script through shoot, edit and finishing.',
-    clients: ['capMint', 'theCraft'],
+    clients: ['capMint', 'theCraft', 'sopa'],
   },
   {
     name: 'Video essays',
     description:
       'Long-form video essays (think Veritasium). Includes research, scripting, production, editing, release.',
-    clients: ['paisaSmart'],
+    clients: ['paisaSmart', 'allRiskIsCreative'],
   },
   {
     name: 'Brand & content strategy',
     description:
       'Pure-play brand and content strategy for your company. Discovery of voice, design language, tone — your interface to the world.',
-    clients: ['cokeStudio'],
+    clients: ['cokeStudio', 'sopa'],
   },
   {
     name: 'Consulting for\nindividual creators',

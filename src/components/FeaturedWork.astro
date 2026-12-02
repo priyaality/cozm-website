@@ -19,6 +19,7 @@ const cards = featuredWork.map((item) => {
   return {
     title: item.title,
     description: item.description,
+    video: item.video,
     ctas: project ? projectLinks(project) : [],
   };
 });
@@ -32,6 +33,25 @@ const cards = featuredWork.map((item) => {
     </div>
   </Section>
   <HorizontalScroll tone="red">
-    {cards.map((card) => <MediaFeature {...card} />)}
+    {
+      cards.map(({ video, ...card }) => (
+        <MediaFeature {...card}>
+          {video && (
+            <video
+              slot="media"
+              src={video}
+              class="size-full object-cover"
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="metadata"
+              disablepictureinpicture
+              aria-hidden="true"
+            />
+          )}
+        </MediaFeature>
+      ))
+    }
   </HorizontalScroll>
 </section>

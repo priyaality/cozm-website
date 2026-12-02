@@ -10,4 +10,4 @@
  * When off, none of its markup, scripts or font list (src/data/fonts.ts) reach
  * the page.
  */
-export const fontPickerEnabled = import.meta.env.DEV || import.meta.env.PUBLIC_FONT_PICKER === 'true';
+export const fontPickerEnabled = false;

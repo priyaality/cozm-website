@@ -38,8 +38,6 @@ jobs:
         env:
           SITE_URL: https://priyaality.github.io
           BASE_PATH: /cozm-website
-          # Review deploy: keep the font picker for the client (off on cozm.in).
-          PUBLIC_FONT_PICKER: 'true'
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist

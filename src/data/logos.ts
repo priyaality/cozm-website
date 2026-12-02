@@ -8,6 +8,8 @@ import capMint from '../assets/logos/capmint.png';
 import paisaSmart from '../assets/logos/paisasmart.svg';
 import theCraft from '../assets/logos/the-craft.svg';
 import uncovered from '../assets/logos/uncovered.svg';
+import sopa from '../assets/logos/sopa.png';
+import allRiskIsCreative from '../assets/logos/all-risk-is-creative.svg';
 
 /**
  * Client logos (butter, for brick red / black backgrounds), at their Figma
@@ -49,6 +51,8 @@ export const clientLogos = {
   paisaSmart: { src: paisaSmart, name: 'PaisaSmart', width: 229.682, height: 38.4 },
   theCraft: { src: theCraft, name: 'The Craft', width: 92, height: 42, padBottom: 6 },
   uncovered: { src: uncovered, name: 'Uncovered with Suketu Shah', width: 142, height: 34 },
+  sopa: { src: sopa, name: 'SOPA', width: 110, height: 32 },
+  allRiskIsCreative: { src: allRiskIsCreative, name: 'All Risk is Creative', width: 86, height: 42 },
 } satisfies Record<string, ClientLogo>;
 
 export type ClientLogoKey = keyof typeof clientLogos;
