@@ -113,11 +113,6 @@ export const featuredWork: WorkItem[] = [
     video: withBase('/video/work/capmint.mp4'),
   },
   {
-    title: 'Musings',
-    description: 'A Podcast series on pop-culture, dating and sex for MyMuse.',
-    video: withBase('/video/work/musings.mp4'),
-  },
-  {
     title: 'How I Masaba',
     description: 'Masaba Gupta speaks to the world’s most influential women in business, arts and philanthropy.',
     image: masaba,
@@ -130,6 +125,11 @@ export const featuredWork: WorkItem[] = [
     image: paisasmart,
     position: '18.6% 50%',
     video: withBase('/video/work/paisasmart.mp4'),
+  },
+  {
+    title: 'Musings',
+    description: 'A Podcast series on pop-culture, dating and sex for MyMuse.',
+    video: withBase('/video/work/musings.mp4'),
   },
 ];
 
@@ -192,7 +192,7 @@ const work = (title: string): WorkItem => {
  */
 export const COUNT_TBC = '—';
 
-/** The /work page list (Figma's order, with Musings after CapMint as in featured work). Copy from the Notion "Work" page. */
+/** The /work page list (same order as featured work and the hero playlist). Copy from the Notion "Work" page. */
 export const workProjects: WorkProject[] = [
   {
     item: work('The Uncovered Podcast'),
@@ -227,15 +227,6 @@ export const workProjects: WorkProject[] = [
     video: { src: withBase('/video/work/capmint.mp4') },
   },
   {
-    item: work('Musings'),
-    category: 'Podcast',
-    about:
-      'Candid conversations featuring two star employees of MyMuse. The property was built with an objective to attract the best culture-fit employees to MyMuse. RIP Arman Ahluwalia <3',
-    facts: [{ label: 'Views (till date)', value: COUNT_TBC }],
-    watch: 'https://www.youtube.com/playlist?list=PLZQfh7ogITTKVADa-ohO41WQXhZinhsnv',
-    video: { src: withBase('/video/work/musings.mp4') },
-  },
-  {
     item: work('How I Masaba'),
     category: 'Podcast (audio only)',
     about:
@@ -266,6 +257,15 @@ export const workProjects: WorkProject[] = [
     credit: 'Built with COZM, run in-house since the handover',
     watch: 'https://www.youtube.com/@paisasmart',
     video: { src: withBase('/video/work/paisasmart.mp4') },
+  },
+  {
+    item: work('Musings'),
+    category: 'Podcast',
+    about:
+      'Candid conversations featuring two star employees of MyMuse. The property was built with an objective to attract the best culture-fit employees to MyMuse. RIP Arman Ahluwalia <3',
+    facts: [{ label: 'Views (till date)', value: COUNT_TBC }],
+    watch: 'https://www.youtube.com/playlist?list=PLZQfh7ogITTKVADa-ohO41WQXhZinhsnv',
+    video: { src: withBase('/video/work/musings.mp4') },
   },
 ];
 
