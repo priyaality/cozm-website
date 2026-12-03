@@ -105,7 +105,7 @@ const first = items[0].video!;
             index={i}
             tone="dark"
             {...item}
-            tag={item.comingSoon ? 'Coming soon!' : undefined}
+            tag={item.comingSoon ? '[COMING SOON]' : undefined}
           >
             {item.comingSoon && <NotifyForm id={`original-${i}`} />}
           </ProjectDetails>

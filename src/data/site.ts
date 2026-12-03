@@ -306,7 +306,7 @@ export const originals: Original[] = [
     category: 'Podcast',
     description: 'Stories of people who bet everything on an idea.',
     about:
-      'Audio essays on the lives of history’s greatest in business, politics, arts and sciences. PV Narasimha Rao, Lee Kuan Yew, Ramanujan, Christopher Nolan, Kurt Gödel, Jamsetji Tata and many more.',
+      'Podcasts and video essays on the lives of history’s greatest in business, politics, arts and sciences. PV Narasimha Rao, Lee Kuan Yew, Ramanujan, Christopher Nolan, Kurt Gödel, Jamsetji Tata and many more.',
     facts: [
       { label: 'Host', value: 'Palash Kulkarni' },
       { label: 'Platform', value: 'Spotify, YouTube' },
@@ -322,12 +322,8 @@ export const originals: Original[] = [
     title: 'The Craft',
     category: 'Documentaries',
     comingSoon: true,
-    // TODO: placeholder copy from Figma.
-    description: 'Add a few lines here about what The Craft is, and why one should check it out',
-    facts: [
-      { label: 'Host', value: 'Palash Kulkarni' },
-      { label: 'Platform', value: 'TBD' },
-    ],
+    description: 'The meaning to your life lies in the work you love, and the work you do.',
+    facts: [],
     note: 'A new COZM original. Get the first episode the day it’s out.',
     image: theCraft,
   },
@@ -336,7 +332,8 @@ export const originals: Original[] = [
 /* ---------- About page ---------- */
 
 export const aboutIntro = {
-  heading: 'India’s most ambitious people deserve media as ambitious as they are.',
+  heading: 'India’s smartest deserve',
+  accent: 'intelligent content.',
   subheading: 'COZM exists to make it, and to enable India’s companies able to make it themselves.',
 };
 
@@ -344,10 +341,9 @@ export const aboutIntro = {
 export const manifesto = {
   body: [
     'Indian media has long underestimated its audience. From films to podcasts, the instinct has been to serve the lowest common denominator.',
-    'So the most curious and ambitious Indians, hungry to learn and to grow, spend their attention elsewhere. Their media diet is mostly Western, and mostly not about them.',
-    'A country cannot grow creatively by alienating its best minds. We want to make media that is original to India, not a copy of the West, and good enough to travel anywhere.',
+    'So the most curious and ambitious Indians, hungry to learn and to grow, spend their attention elsewhere. Their media diet is mostly Western, not about them, and not made by them. COZM’s raison d’être is to change that.',
     'It is also a sound business. India’s top 10% is about 140 million people, and they are its emerging consumer class. Get a piece of their mind and you get a piece of their wallet.',
-    'We do it two ways: with companies, by building media capability inside them, and on our own, through COZM Originals.',
+    'We do it two ways: with companies, by building great content and media capability inside them, and on our own, through COZM Originals.',
   ],
 };
 
