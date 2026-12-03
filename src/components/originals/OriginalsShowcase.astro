@@ -1,21 +1,16 @@
 ---
 /**
- * OriginalsShowcase — the /originals page's opening screen (Figma 201:1262,
- * second state 201:1637).
+ * OriginalsShowcase — the /originals page (Figma 201:1262, second state 201:1637).
  *
- * One viewport tall, over the selected original's background video (muted,
- * looping, inline, from its start time, like the home hero). The header sits
- * transparent over it ([data-hero]), the heading is at the top, and along the
- * bottom are the originals list (ProjectList, left) and the selected
- * original's details (ProjectDetails, right, 5 columns). A light gradient at the top and bottom keeps the sand text
- * readable whatever the video shows.
+ * Desktop (lg+): one viewport tall over the selected original's background
+ * video/still, with the heading at the top, the originals tab menu
+ * (ProjectList + listNote) on the bottom-left, and the selected original's
+ * details on the bottom-right.
  *
- * Selecting another original crossfades its details and fades the video to
- * black, switches to that original's video (or restarts it from its start
- * time if it's the same file), then fades back in (videoSwitcher, shared
- * with /work). An original with an image instead of a video fades to that
- * still the same way (the video pauses behind it). A coming-soon original gets
- * a "Coming soon!" tag and the notify form instead of links.
+ * Mobile (< lg): the tab menu is hidden, `listNote` sits under the page
+ * heading, the opening section shows the first original (All Risk is Creative),
+ * and each subsequent original (The Craft, …) renders below as its own
+ * full-height scrollable section.
  */
 import ProjectList from '../ui/ProjectList.astro';
 import ProjectDetails from '../ui/ProjectDetails.astro';
@@ -27,7 +22,7 @@ interface Props {
   heading: string;
   /** The rest of the heading, in brick red. */
   accent?: string;
-  /** A short line above the originals list (e.g. "IP 100% owned by COZM"). */
+  /** Short note above the desktop list / under the mobile heading (e.g. "IP 100% owned by COZM"). */
   listNote?: string;
   items: Original[];
 }
@@ -42,7 +37,7 @@ const first = items[0].video!;
   data-tone="black"
   data-originals
   data-videos={JSON.stringify(items.map((i) => i.video ?? null))}
-  class="relative isolate flex min-h-svh flex-col justify-between gap-16 overflow-hidden bg-black px-gutter pt-[calc(var(--spacing-nav)+2rem)] pb-8 text-butter lg:h-svh lg:min-h-[44rem]"
+  class="relative isolate flex min-h-svh flex-col justify-between gap-16 overflow-hidden bg-black px-gutter pt-[calc(var(--spacing-nav)+2rem)] pb-12 text-butter lg:h-svh lg:min-h-[44rem] lg:pb-8"
 >
   <video
     data-originals-video
@@ -59,7 +54,7 @@ const first = items[0].video!;
   >
     {first.sources?.map((source) => <source src={withStart({ ...first, src: source.src })} type={source.type} />)}
   </video>
-  <!-- Stills, for originals with an image instead of a video: shown over the video while selected. -->
+  <!-- Stills, for originals with an image instead of a video: shown over the video while selected on desktop. -->
   {
     items.map(
       (item, i) =>
@@ -79,15 +74,22 @@ const first = items[0].video!;
   }
   <!-- Fades in to black while the video changes. -->
   <div data-originals-fade aria-hidden="true" class="originals-fade absolute inset-0 -z-20 bg-black opacity-0"></div>
-  <div aria-hidden="true" class="absolute inset-0 -z-10 bg-linear-to-b from-black/60 via-black/10 via-45% to-black/75"></div>
+  <div
+    aria-hidden="true"
+    class="absolute inset-0 -z-10 bg-linear-to-b from-black/60 via-black/10 via-45% to-black/75"
+  >
+  </div>
 
-  <h1 class="text-headline">
-    {heading}
-    {accent && <span class="text-brick-red"> {accent}</span>}
-  </h1>
+  <div class="flex flex-col gap-3">
+    <h1 class="text-headline">
+      {heading}
+      {accent && <span class="text-brick-red"> {accent}</span>}
+    </h1>
+    {listNote && <p class="text-body leading-[1.3] lg:hidden">{listNote}</p>}
+  </div>
 
   <div class="grid-split items-end gap-y-12">
-    <div class="flex flex-col gap-3 lg:w-max lg:min-w-[326px]">
+    <div class="hidden flex-col gap-3 lg:flex lg:w-max lg:min-w-[326px]">
       {listNote && <p class="text-label">{listNote}</p>}
       <!-- The arrow links to an original's first CTA (none while it's coming soon). -->
       <ProjectList
@@ -114,6 +116,64 @@ const first = items[0].video!;
     </div>
   </div>
 </section>
+
+<!-- Mobile: each subsequent original gets its own full-height scrollable section. -->
+{
+  items.slice(1).map((item, offset) => {
+    const i = offset + 1;
+    return (
+      <section
+        data-tone="black"
+        class="relative isolate flex min-h-svh flex-col justify-end overflow-hidden border-t border-butter/20 bg-black px-gutter pt-8 pb-12 text-butter lg:hidden"
+      >
+        {item.video && (
+          <video
+            class="absolute inset-0 -z-30 size-full object-cover"
+            src={item.video.sources ? undefined : withStart(item.video)}
+            poster={item.video.poster}
+            autoplay
+            muted
+            loop
+            playsinline
+            preload="metadata"
+            disablepictureinpicture
+            aria-hidden="true"
+          >
+            {item.video.sources?.map((source) => (
+              <source src={withStart({ ...item.video!, src: source.src })} type={source.type} />
+            ))}
+          </video>
+        )}
+        {item.image && (
+          <Image
+            src={item.image}
+            alt=""
+            aria-hidden="true"
+            widths={[1280, 1920, 2560, 3840]}
+            sizes="100vw"
+            fetchpriority="low"
+            class="absolute inset-0 -z-30 size-full object-cover"
+          />
+        )}
+        <div
+          aria-hidden="true"
+          class="absolute inset-0 -z-10 bg-linear-to-b from-black/60 via-black/10 via-45% to-black/75"
+        />
+
+        <ProjectDetails
+          idPrefix="original-mobile"
+          index={i}
+          tone="dark"
+          standalone
+          {...item}
+          tag={item.comingSoon ? '[COMING SOON]' : undefined}
+        >
+          {item.comingSoon && <NotifyForm id={`original-mobile-${i}`} />}
+        </ProjectDetails>
+      </section>
+    );
+  })
+}
 
 <style>
   .originals-fade {

@@ -32,23 +32,38 @@ interface Props extends ProjectDetailsContent {
   idPrefix: string;
   index: number;
   /**
-   * red   on brick red (/work): 20px copy, black credit line, outline buttons
-   * dark  over video (/originals): 16px copy, transparent buttons with butter borders
+   * red   on brick red (/work): black credit line, outline buttons
+   * dark  over video (/originals): transparent buttons with butter borders
    */
   tone?: 'red' | 'dark';
+  /** Render as a standalone visible block (not controlled by a ProjectList tab). */
+  standalone?: boolean;
 }
 
-const { idPrefix, index, title, tag, description, about, facts, note, credit, links = [], tone = 'dark' } = Astro.props;
-const copy = tone === 'red' ? 'text-body' : 'text-small';
+const {
+  idPrefix,
+  index,
+  title,
+  tag,
+  description,
+  about,
+  facts,
+  note,
+  credit,
+  links = [],
+  tone = 'dark',
+  standalone = false,
+} = Astro.props;
+const copy = 'text-body';
 const hasSlot = Astro.slots.has('default');
 ---
 
 <div
-  role="region"
+  role={standalone ? undefined : 'region'}
   id={`${idPrefix}-${index}-panel`}
-  aria-labelledby={`${idPrefix}-${index}-tab`}
-  data-project-panel
-  data-active={index === 0 ? '' : undefined}
+  aria-labelledby={standalone ? undefined : `${idPrefix}-${index}-tab`}
+  data-project-panel={standalone ? undefined : ''}
+  data-active={!standalone && index === 0 ? '' : undefined}
   class="flex flex-col gap-4 self-end"
 >
   <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -70,7 +85,7 @@ const hasSlot = Astro.slots.has('default');
       </dl>
     )
   }
-  {note && <p class="text-small">{note}</p>}
+  {note && <p class={copy}>{note}</p>}
   {credit && <p class:list={['button-text', tone === 'red' && 'text-black']}>{credit}</p>}
   {
     links.length > 0 && (
