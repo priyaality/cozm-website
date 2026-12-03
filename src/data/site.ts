@@ -4,6 +4,11 @@ import capmint from '../assets/images/work-capmint.png';
 import paisasmart from '../assets/images/work-paisasmart.png';
 import masaba from '../assets/images/work-masaba.png';
 import theCraft from '../assets/originals/the-craft-studio.jpg';
+import servicePodcasts from '../assets/services/podcasts.jpeg';
+import serviceDocumentaries from '../assets/services/documentaries.png';
+import serviceVideoEssays from '../assets/services/video-essays.jpeg';
+import serviceBrandStrategy from '../assets/services/brand-strategy.jpeg';
+import serviceConsulting from '../assets/services/consulting.jpeg';
 import { withBase } from '../lib/paths';
 import type { ClientLogoKey } from './logos';
 
@@ -459,23 +464,27 @@ export const offerings: Offering[] = [
     description:
       'Narrative and conversation podcasts. End-to-end: Conceptualization, research, production, editing, mixing, marketing and release.',
     clients: ['myMuse', 'autoX', 'audible', 'luminary', 'uncovered'],
+    image: servicePodcasts,
   },
   {
     name: 'Documentaries',
     description: 'Long-form and short documentaries, from research and script through shoot, edit and finishing.',
     clients: ['capMint', 'theCraft', 'sopa'],
+    image: serviceDocumentaries,
   },
   {
     name: 'Video essays',
     description:
       'Long-form video essays (think Veritasium). Includes research, scripting, production, editing, release.',
     clients: ['paisaSmart', 'allRiskIsCreative'],
+    image: serviceVideoEssays,
   },
   {
     name: 'Brand & content strategy',
     description:
       'Pure-play brand and content strategy for your company. Discovery of voice, design language, tone — your interface to the world.',
     clients: ['cokeStudio', 'sopa'],
+    image: serviceBrandStrategy,
   },
   {
     name: 'Consulting for\nindividual creators',
@@ -483,5 +492,6 @@ export const offerings: Offering[] = [
     description:
       'A series of weekly consulting calls for a month with Palash Kulkarni for individuals wanting to create content. By the end of the month, you will have your very own content property, the first few content pieces created and released, and a clear path forward for creating content consistently.',
     clients: [],
+    image: serviceConsulting,
   },
 ];
