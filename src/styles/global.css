@@ -80,8 +80,8 @@
   --text-lead--letter-spacing: -0.02em;
   --text-lead--font-weight: 500;
 
-  /* body — paragraph copy. 20 / 120% / -2% / 450 */
-  --text-body: clamp(1.125rem, 1.075rem + 0.2vw, 1.25rem);
+  /* body — paragraph copy. 20 / 120% / -2% / 450 (16px on mobile) */
+  --text-body: clamp(1rem, 0.875rem + 0.4vw, 1.25rem);
   --text-body--line-height: 1.2;
   --text-body--letter-spacing: -0.02em;
   --text-body--font-weight: 450;

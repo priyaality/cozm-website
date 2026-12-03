@@ -14,7 +14,7 @@
  *             /originals "Listen on Spotify"…)
  *   red       brick-red fill, butter label             (the hero card's Play / Pause)
  * size
- *   lg    full-width block CTA, 28/40 padding, button-text type (20 / semibold)
+ *   lg    full-width block CTA, 20/40 padding on mobile, 24/40 on desktop, button-text type (20 / semibold)
  *   sm    compact button, 10/24 padding, 16 / semibold (header "Talk to us")
  *   xs    small inline control (the hero card's Play / Pause, Also playing), caption type
  *   icon  56px square for a single icon (e.g. the hero's scroll-down button)
@@ -51,7 +51,7 @@ const variants = {
 
 /** --btn-py: vertical padding (before the label-trim adjustment). */
 const sizes = {
-  lg: 'button-pad w-full px-10 [--btn-py:1.75rem] button-text',
+  lg: 'button-pad w-full px-10 [--btn-py:1.25rem] lg:[--btn-py:1.5rem] button-text',
   sm: 'button-pad px-6 [--btn-py:0.625rem] text-nav font-semibold leading-none',
   xs: 'button-pad gap-2 px-3 [--btn-py:0.375rem] text-caption leading-none',
   icon: 'size-14',

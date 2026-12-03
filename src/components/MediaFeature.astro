@@ -23,28 +23,28 @@ const external = { target: '_blank', rel: 'noopener noreferrer' };
 ---
 
 <article
-  class="relative flex flex-col overflow-hidden border border-black bg-black text-butter lg:block lg:aspect-[1352/800]"
+  class="relative block min-h-112 overflow-hidden border-y border-black bg-black text-butter lg:aspect-[1352/800] lg:min-h-0 lg:border"
 >
-  <div class="min-h-56 w-full flex-1 lg:absolute lg:inset-0 lg:min-h-0">
+  <div class="absolute inset-0">
     <slot name="media" />
   </div>
   <!-- -inset-px: lay the grid over the border box so its columns match the page grid -->
-  <div class="shrink-0 lg:pointer-events-none lg:absolute lg:-inset-px lg:grid-12 lg:items-end">
+  <div class="pointer-events-none absolute -inset-px flex items-end lg:grid-12">
     <div
-      class="flex flex-col gap-4 p-4 lg:pointer-events-auto lg:col-span-5 lg:col-start-8 lg:p-0 lg:pr-4 lg:pb-4"
+      class="pointer-events-auto flex w-full flex-col gap-4 p-4 max-lg:bg-linear-to-t max-lg:from-black/75 max-lg:via-black/40 max-lg:to-transparent max-lg:pt-16 lg:col-span-5 lg:col-start-8 lg:w-auto lg:p-0 lg:pr-4 lg:pb-4"
     >
       <div class="flex flex-col gap-1">
         <h3 class="text-title">{title}</h3>
-        <p class="text-body text-butter max-lg:min-h-[3.6em]">{description}</p>
+        <p class="text-body text-butter">{description}</p>
       </div>
       {
         ctas.length > 0 && (
-          <div class:list={['grid gap-2', ctas.length > 1 && 'grid-cols-2']}>
+          <div class:list={['grid gap-2', ctas.length > 1 && 'lg:grid-cols-2']}>
             {ctas.map((cta) => (
               <Button
                 href={cta.href}
                 variant="secondary"
-                class={ctas.length > 1 ? 'px-4 sm:px-10' : undefined}
+                class={ctas.length > 1 ? 'lg:px-4' : undefined}
                 {...(isExternal(cta.href) ? external : {})}
               >
                 {cta.label}

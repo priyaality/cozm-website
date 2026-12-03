@@ -39,7 +39,7 @@ const { aspect = 1352 / 800, tone = 'butter', class: className } = Astro.props;
     display: flex;
     flex-direction: column;
     gap: 2.5rem;
-    padding: 0 var(--spacing-gutter) 2.5rem;
+    padding: 0 0 2.5rem;
   }
 
   /* Horizontal mode: the stage pins just below the fixed header and fills the
@@ -58,11 +58,11 @@ const { aspect = 1352 / 800, tone = 'butter', class: className } = Astro.props;
   }
 
   .hscroll[data-active] .hscroll__track {
-    /* Mobile: 16px side padding and 4px gap between cards. */
-    --hs-pad: 1rem;
+    /* Mobile: full-width cards (0px side padding) with a 16px gap between cards. */
+    --hs-pad: 0px;
     --hs-item-w: calc(100cqw - 2 * var(--hs-pad));
     flex-direction: row;
-    gap: 4px;
+    gap: var(--spacing-column-gap);
     width: max-content;
     padding: 0 var(--hs-pad);
     will-change: transform;
@@ -76,9 +76,14 @@ const { aspect = 1352 / 800, tone = 'butter', class: className } = Astro.props;
   }
 
   @media (width >= 64rem) {
+    .hscroll__track {
+      padding: 0 var(--spacing-gutter) 2.5rem;
+    }
+
     .hscroll[data-active] .hscroll__track {
       --hs-pad: var(--spacing-gutter);
       gap: var(--spacing-column-gap);
+      padding: 0 var(--hs-pad);
     }
   }
 </style>
