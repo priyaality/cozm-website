@@ -159,8 +159,8 @@ export interface WorkProject {
   category: string;
   /** Longer description. */
   about: string;
-  /** Label / value facts (host, views, guests…), two per row. */
-  facts: { label: string; value: string }[];
+  /** Label / value facts (host, views, guests…). Set `newRow` to start a new row. */
+  facts: { label: string; value: string; newRow?: boolean }[];
   /** Closing credit line. */
   credit?: string;
   /** Where to watch (YouTube). */
@@ -219,7 +219,7 @@ export const workProjects: WorkProject[] = [
     facts: [
       { label: 'Made for', value: 'CapMint' },
       { label: 'Acquired by', value: 'AlphaGrep' },
-      { label: 'Episodes', value: '25' },
+      { label: 'Episodes', value: '25', newRow: true },
       { label: 'Views (till date)', value: '2,683,450' },
       { label: 'Subscribers', value: COUNT_TBC },
     ],
@@ -234,11 +234,12 @@ export const workProjects: WorkProject[] = [
     facts: [
       { label: 'Host', value: 'Masaba Gupta' },
       { label: 'Commissioned by', value: 'Luminary' },
+      { label: 'Views (till date)', value: COUNT_TBC },
       {
         label: 'Notable guests',
         value: 'Sania Mirza, Faye D’Souza, Anoushka Shankar, Maitreyi Ramakrishnan and Mithali Raj',
+        newRow: true,
       },
-      { label: 'Views (till date)', value: COUNT_TBC },
     ],
     watch: 'https://www.youtube.com/playlist?list=PLjJcxDJbsFFnbhpNviAMv3iKYK9OXOoQP',
     listen: 'https://open.spotify.com/show/1BbbeOZBVAbcXWubGM5nHW',
@@ -251,8 +252,8 @@ export const workProjects: WorkProject[] = [
       'A YouTube channel of smart, nuanced explainers on India’s economy and markets. We joined at about 500 subscribers. We made the first episodes, built the production setup and defined the tone, then trained the team to run it themselves.',
     facts: [
       { label: 'Made for', value: 'Elixir Equities' },
-      { label: 'Subscribers', value: '~500 → 186K' },
       { label: 'Views (till date)', value: COUNT_TBC },
+      { label: 'Subscribers', value: '~500 → 186K' },
     ],
     credit: 'Built with COZM, run in-house since the handover',
     watch: 'https://www.youtube.com/@paisasmart',
@@ -263,7 +264,10 @@ export const workProjects: WorkProject[] = [
     category: 'Podcast',
     about:
       'Candid conversations featuring two star employees of MyMuse. The property was built with an objective to attract the best culture-fit employees to MyMuse. RIP Arman Ahluwalia <3',
-    facts: [{ label: 'Views (till date)', value: COUNT_TBC }],
+    facts: [
+      { label: 'Views (till date)', value: COUNT_TBC },
+      { label: 'Subscribers', value: COUNT_TBC },
+    ],
     watch: 'https://www.youtube.com/playlist?list=PLZQfh7ogITTKVADa-ohO41WQXhZinhsnv',
     video: { src: withBase('/video/work/musings.mp4') },
   },

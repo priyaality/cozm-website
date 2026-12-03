@@ -18,6 +18,14 @@ interface Props {
 const { projects, label = 'Projects' } = Astro.props;
 const pad = (i: number) => String(i + 1).padStart(2, '0');
 const withStart = (v: WorkProject['video']) => (v.startAt ? `${v.src}#t=${v.startAt}` : v.src);
+const groupFacts = (facts: WorkProject['facts']) => {
+  const rows: WorkProject['facts'][] = [];
+  for (const fact of facts) {
+    if (rows.length === 0 || fact.newRow) rows.push([fact]);
+    else rows[rows.length - 1].push(fact);
+  }
+  return rows;
+};
 ---
 
 <section data-work-list data-tone="black" aria-label={label} class="bg-black text-butter">
@@ -48,11 +56,15 @@ const withStart = (v: WorkProject['video']) => (v.startAt ? `${v.src}#t=${v.star
 
             <div class="flex flex-col gap-4">
               {project.facts.length > 0 && (
-                <dl class="flex flex-wrap gap-4">
-                  {project.facts.map((fact) => (
-                    <div class="flex flex-col gap-0.5">
-                      <dt class="text-caption leading-[1.2] font-medium text-butter-60 uppercase">{fact.label}</dt>
-                      <dd class="text-body">{fact.value}</dd>
+                <dl class="flex flex-col gap-4">
+                  {groupFacts(project.facts).map((row) => (
+                    <div class="flex flex-wrap gap-4">
+                      {row.map((fact) => (
+                        <div class="flex flex-col gap-0.5">
+                          <dt class="text-caption leading-[1.2] font-medium text-butter-60 uppercase">{fact.label}</dt>
+                          <dd class="text-body">{fact.value}</dd>
+                        </div>
+                      ))}
                     </div>
                   ))}
                 </dl>
