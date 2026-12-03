@@ -50,8 +50,8 @@ const groupFacts = (facts: WorkProject['facts']) => {
 
             <div class="flex flex-col gap-3">
               <h2 class="text-title">{project.item.title}</h2>
-              <p class="text-body">{project.item.description}</p>
-              <p class="text-body">{project.about}</p>
+              <p class="text-small lg:text-body">{project.item.description}</p>
+              <p class="text-small lg:text-body">{project.about}</p>
             </div>
 
             <div class="flex flex-col gap-4">
@@ -62,14 +62,14 @@ const groupFacts = (facts: WorkProject['facts']) => {
                       {row.map((fact) => (
                         <div class="flex flex-col gap-0.5">
                           <dt class="text-caption leading-[1.2] font-medium text-butter-60 uppercase">{fact.label}</dt>
-                          <dd class="text-body">{fact.value}</dd>
+                          <dd class="text-small lg:text-body">{fact.value}</dd>
                         </div>
                       ))}
                     </div>
                   ))}
                 </dl>
               )}
-              <p class="button-text text-brick-red">{project.credit ?? 'Produced by COZM'}</p>
+              <p class="button-text text-brick-red max-lg:text-base">{project.credit ?? 'Produced by COZM'}</p>
               {links.length > 0 && (
                 <div class:list={['grid gap-2', links.length > 1 && 'sm:grid-cols-2']}>
                   {links.map((link) => (
