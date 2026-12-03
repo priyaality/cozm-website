@@ -47,7 +47,7 @@ const mono = (size: number, lh = 1) =>
 ---
 
 <figure class="script-page w-full max-w-[782px] drop-shadow-paper" aria-label="The usual agency script, revised">
-  <div class="relative font-mono text-black">
+  <div class="script-page__sheet relative font-mono text-black">
     <Image
       src={paper}
       alt=""
@@ -57,21 +57,23 @@ const mono = (size: number, lh = 1) =>
       sizes="(min-width: 64rem) 782px, 100vw"
     />
 
-    <p class="script-meta absolute whitespace-nowrap" style={`left:${u(40)};top:${u(40)};${mono(16)}`}>15</p>
-    <p class="script-meta absolute whitespace-nowrap text-right" style={`right:${u(40)};top:${u(40)};${mono(16)}`}>
-      REVISED 5/11/26
-    </p>
+    <div class="script-page__content relative h-full">
+      <p class="script-meta absolute whitespace-nowrap" style={`left:${u(40)};top:${u(40)};${mono(16)}`}>15</p>
+      <p class="script-meta absolute whitespace-nowrap text-right" style={`right:${u(40)};top:${u(40)};${mono(16)}`}>
+        REVISED 5/11/26
+      </p>
 
-    <div
-      class="absolute flex flex-col items-start text-graphite"
-      style={`left:${u(181)};top:${u(118)};width:${u(420)};gap:${u(20)}`}
-    >
-      <p class="w-full" style={mono(16)}>DAY 1. YOUR COMPANY.</p>
-      <p class="w-full" style={mono(20)}>A team arrives to make your media.</p>
-      {revisions.map((r) => <ScriptRevision {...r} />)}
-      <p class="w-full" style={mono(16, 1.2)}>DAY 91.</p>
-      <ScriptRevision {...finalRevision} />
-      <p class="w-full" style={mono(16, 1.2)}>FADE OUT.</p>
+      <div
+        class="absolute flex flex-col items-start text-graphite"
+        style={`left:${u(181)};top:${u(118)};width:${u(420)};gap:${u(20)}`}
+      >
+        <p class="w-full" style={mono(16)}>DAY 1. YOUR COMPANY.</p>
+        <p class="w-full" style={mono(20)}>A team arrives to make your media.</p>
+        {revisions.map((r) => <ScriptRevision {...r} />)}
+        <p class="w-full" style={mono(16, 1.2)}>DAY 91.</p>
+        <ScriptRevision {...finalRevision} />
+        <p class="w-full" style={mono(16, 1.2)}>FADE OUT.</p>
+      </div>
     </div>
   </div>
 </figure>
@@ -79,17 +81,20 @@ const mono = (size: number, lh = 1) =>
 <style>
   .script-page {
     container-type: inline-size;
-    overflow-x: clip;
   }
   /*
    * --u = one design px. Desktop: the full 782px sheet fits the container.
-   * Narrow screens: never scale smaller than "500 design px fills the width",
-   * so the sheet's margins are cropped instead of the type becoming tiny.
+   * Narrow screens: keep the paper's full uneven edges inside 100cqw (no side
+   * clipping), while keeping the text readable at 500 design px wide.
    */
-  .script-page > div {
+  .script-page__sheet {
     --u: max(100cqw / 782, min(1px, 100cqw / 500));
-    width: calc(var(--u) * 782);
+    width: 100cqw;
     height: calc(var(--u) * 636);
+    overflow-x: clip;
+  }
+  .script-page__content {
+    width: calc(var(--u) * 782);
     margin-left: calc((100cqw - var(--u) * 782) / 2);
   }
   /* When the sheet's margins are cropped, the page number / revision stamp would be cut off. */

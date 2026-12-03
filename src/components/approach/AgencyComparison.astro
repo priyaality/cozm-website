@@ -21,7 +21,7 @@ const { heading, columns, rows } = agencyComparison;
         <tr>
           {
             columns.map((column) => (
-              <th scope="col" class="border-b-4 border-black pb-2 align-bottom button-text uppercase">
+              <th scope="col" class="border-b-4 border-black pb-2 align-bottom text-nav font-semibold uppercase lg:button-text">
                 {column}
               </th>
             ))
@@ -33,7 +33,7 @@ const { heading, columns, rows } = agencyComparison;
           rows.map((row) => (
             <tr>
               {row.map((cell) => (
-                <td class="border-b-2 border-black pb-4 align-top text-body">{cell}</td>
+                <td class="border-b-2 border-black pb-4 align-top text-small lg:text-body">{cell}</td>
               ))}
             </tr>
           ))

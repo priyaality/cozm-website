@@ -25,23 +25,28 @@ const external = { target: '_blank', rel: 'noopener noreferrer' };
 <article
   class="relative flex flex-col overflow-hidden border border-black bg-black text-butter lg:block lg:aspect-[1352/800]"
 >
-  <div class="aspect-video w-full lg:absolute lg:inset-0 lg:aspect-auto">
+  <div class="min-h-56 w-full flex-1 lg:absolute lg:inset-0 lg:min-h-0">
     <slot name="media" />
   </div>
   <!-- -inset-px: lay the grid over the border box so its columns match the page grid -->
-  <div class="lg:pointer-events-none lg:absolute lg:-inset-px lg:grid-12 lg:items-end">
+  <div class="shrink-0 lg:pointer-events-none lg:absolute lg:-inset-px lg:grid-12 lg:items-end">
     <div
       class="flex flex-col gap-4 p-4 lg:pointer-events-auto lg:col-span-5 lg:col-start-8 lg:p-0 lg:pr-4 lg:pb-4"
     >
       <div class="flex flex-col gap-1">
         <h3 class="text-title">{title}</h3>
-        <p class="text-body text-butter">{description}</p>
+        <p class="text-body text-butter max-lg:min-h-[3.6em]">{description}</p>
       </div>
       {
         ctas.length > 0 && (
-          <div class="flex flex-wrap gap-2 *:flex-1">
+          <div class:list={['grid gap-2', ctas.length > 1 && 'grid-cols-2']}>
             {ctas.map((cta) => (
-              <Button href={cta.href} variant="secondary" {...(isExternal(cta.href) ? external : {})}>
+              <Button
+                href={cta.href}
+                variant="secondary"
+                class={ctas.length > 1 ? 'px-4 sm:px-10' : undefined}
+                {...(isExternal(cta.href) ? external : {})}
+              >
                 {cta.label}
                 {isExternal(cta.href) && <span class="sr-only">: {title} (opens in a new tab)</span>}
               </Button>

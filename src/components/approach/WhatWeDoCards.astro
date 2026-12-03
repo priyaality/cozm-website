@@ -31,11 +31,32 @@ const { items } = Astro.props;
 <section
   data-wwd-cards
   data-tone="black"
-  aria-labelledby="what-we-do-cards"
+  aria-label="What we do"
   class="wwd-cards relative border-t border-black bg-black px-gutter text-butter"
 >
-  <div class="grid-split items-start py-4">
-    <!-- Card (columns 1–7; on top on small screens): stays put while the list scrolls -->
+  <!-- Mobile: stacked cards, each with its title above the card -->
+  <div class="flex flex-col gap-6 pt-6 pb-section lg:hidden">
+    <h2 class="text-body leading-[1.2] font-semibold text-butter-60 uppercase">What we do</h2>
+    <ul class="flex flex-col gap-10">
+      {
+        items.map((item) => (
+          <li class="flex flex-col gap-3">
+            <div>
+              <h3 class="font-body text-title text-butter">{item.name}</h3>
+              {item.subtitle && <p class="pt-1 text-body text-butter italic">{item.subtitle}</p>}
+            </div>
+            <div class="bg-brick-red p-4">
+              <OfferingCard item={item} imageClass="aspect-[3/2] flex-none" />
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <!-- Desktop: sticky card (columns 1–7) beside scrolling list (columns 8–12) -->
+  <div class="hidden grid-split items-start py-4 lg:grid">
+    <!-- Card (columns 1–7): stays put while the list scrolls -->
     <div data-wwd-card class="wwd-cards__card sticky z-10 grid overflow-clip p-4" aria-hidden="true">
       {
         items.map((item, i) => (
@@ -154,11 +175,11 @@ const { items } = Astro.props;
     const panels = [...root.querySelectorAll<HTMLElement>('[data-wwd-panel]')];
     if (!card || items.length === 0) return;
 
-    // The middle of the screen below the header; on phones, below the card.
-    const focus = () =>
-      middleBelow(desktop.matches ? (header?.offsetHeight ?? 0) : card.getBoundingClientRect().bottom);
+    // Desktop only (mobile uses stacked cards).
+    const focus = () => middleBelow(header?.offsetHeight ?? 0);
 
     trackScrollHighlight(items, focus, (index) => {
+      if (!desktop.matches) return;
       items.forEach((item, i) => item.toggleAttribute('data-active', i === index));
       panels.forEach((panel, i) => panel.toggleAttribute('data-active', i === index));
     });

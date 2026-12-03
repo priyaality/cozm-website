@@ -58,29 +58,27 @@ const { aspect = 1352 / 800, tone = 'butter', class: className } = Astro.props;
   }
 
   .hscroll[data-active] .hscroll__track {
-    /* Items are always the full width of the page grid, as in the vertical layout. */
-    --hs-item-w: calc(100cqw - 2 * var(--spacing-gutter));
+    /* Mobile: 16px side padding and 4px gap between cards. */
+    --hs-pad: 1rem;
+    --hs-item-w: calc(100cqw - 2 * var(--hs-pad));
     flex-direction: row;
-    gap: var(--spacing-column-gap);
+    gap: 4px;
     width: max-content;
-    padding: 0 var(--spacing-gutter);
+    padding: 0 var(--hs-pad);
     will-change: transform;
   }
 
   .hscroll[data-active] .hscroll__track > :global(*) {
     width: var(--hs-item-w);
+    aspect-ratio: auto;
+    height: calc(100svh - var(--spacing-nav) - 2 * var(--spacing-column-gap));
     flex-shrink: 0;
   }
 
-  /* Desktop: keep the design's proportions, but if the viewport is too short to
-     show the whole card below the header, trim the height (never the width). */
   @media (width >= 64rem) {
-    .hscroll[data-active] .hscroll__track > :global(*) {
-      aspect-ratio: auto;
-      height: min(
-        var(--hs-item-w) / var(--hs-aspect),
-        100svh - var(--spacing-nav) - 2 * var(--spacing-column-gap)
-      );
+    .hscroll[data-active] .hscroll__track {
+      --hs-pad: var(--spacing-gutter);
+      gap: var(--spacing-column-gap);
     }
   }
 </style>
@@ -146,10 +144,12 @@ const { aspect = 1352 / 800, tone = 'butter', class: className } = Astro.props;
     });
 
     let resizeTimer: number | undefined;
-    window.addEventListener('resize', () => {
+    const scheduleSetup = () => {
       clearTimeout(resizeTimer);
       resizeTimer = window.setTimeout(setup, 150);
-    });
+    };
+    window.addEventListener('resize', scheduleSetup);
+    new ResizeObserver(scheduleSetup).observe(track);
     reducedMotion.addEventListener('change', setup);
     document.fonts.ready.then(setup);
     setup();

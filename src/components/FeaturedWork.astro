@@ -16,11 +16,20 @@ import { featuredWork, projectLinks, workProjects } from '../data/site';
 
 const cards = featuredWork.map((item) => {
   const project = workProjects.find((p) => p.item === item);
+  const links = project ? projectLinks(project) : [];
+  // When a card has both YouTube and Spotify CTAs, shorten labels so they sit side by side cleanly.
+  const ctas =
+    links.length > 1
+      ? links.map((link) => ({
+          ...link,
+          label: link.label.replace(/^(Watch on |Listen on )/, ''),
+        }))
+      : links;
   return {
     title: item.title,
     description: item.description,
     video: item.video,
-    ctas: project ? projectLinks(project) : [],
+    ctas,
   };
 });
 ---

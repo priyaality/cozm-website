@@ -24,12 +24,13 @@
 const panels = 8;
 ---
 
-<div class="page-curtain" aria-hidden="true" style={`--curtain-panels: ${panels}`}>
+<div class="page-curtain" aria-hidden="true">
   {Array.from({ length: panels }, (_, i) => <span style={`--i: ${i}`} />)}
 </div>
 
 <style is:global>
   .page-curtain {
+    --curtain-panels: 4;
     --curtain-duration: 400ms;
     --curtain-stagger: 40ms;
     --curtain-ease: cubic-bezier(0.65, 0, 0.35, 1);
@@ -38,6 +39,17 @@ const panels = 8;
     z-index: 90; /* above the header (50) and the font picker button (60) */
     display: flex;
     pointer-events: none;
+  }
+  .page-curtain > span:nth-child(n + 5) {
+    display: none;
+  }
+  @media (width >= 64rem) {
+    .page-curtain {
+      --curtain-panels: 8;
+    }
+    .page-curtain > span:nth-child(n + 5) {
+      display: block;
+    }
   }
   .page-curtain > span {
     /* A pixel wider than its share, so no hairline shows between panels. */
@@ -69,16 +81,16 @@ const panels = 8;
   const root = document.documentElement;
   const FLAG = 'cozm-curtain';
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  // The last panel finishes after the stagger + one panel's duration.
-  const panels = document.querySelectorAll('.page-curtain > span').length;
-  const TOTAL_MS = 400 + (panels - 1) * 40;
+  const desktop = window.matchMedia('(min-width: 64rem)');
+  // The last visible panel finishes after the stagger + one panel's duration (4 on mobile, 8 on desktop).
+  const totalMs = () => 400 + ((desktop.matches ? 8 : 4) - 1) * 40;
 
   /** Slide the panels back down off the bottom, then clear the state. */
   const reveal = () => {
     root.dataset.curtain = 'reveal';
     window.setTimeout(() => {
       if (root.dataset.curtain === 'reveal') delete root.dataset.curtain;
-    }, TOTAL_MS + 50);
+    }, totalMs() + 50);
   };
 
   // Arrived through the curtain: reveal once the page has had a frame to paint.
@@ -111,6 +123,6 @@ const panels = 8;
       // Storage blocked: the next page just won't open covered.
     }
     root.dataset.curtain = 'cover';
-    window.setTimeout(() => location.assign(url.href), TOTAL_MS);
+    window.setTimeout(() => location.assign(url.href), totalMs());
   });
 </script>

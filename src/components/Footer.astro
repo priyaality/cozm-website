@@ -24,15 +24,9 @@ interface Props {
 }
 
 const defaults = {
-  lead: 'If India’s top 10% is who you want to reach,',
-  heading: 'let’s talk about what your first 90 days could look like.',
+  heading: 'If you want to make great content, or build a media company inside your company, let’s talk.',
 };
-const {
-  heading = defaults.heading,
-  lead = Astro.props.heading ? undefined : defaults.lead,
-  accent,
-  rule = 'black',
-} = Astro.props;
+const { heading = defaults.heading, lead, accent, rule = 'black' } = Astro.props;
 ---
 
 <footer

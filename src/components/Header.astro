@@ -22,19 +22,56 @@ import Logo from './ui/Logo.astro';
 import NavLinks from './ui/NavLinks.astro';
 import Button from './ui/Button.astro';
 import { contactHref, navLinks } from '../data/site';
-import { withBase } from '../lib/paths';
+import { withBase, withoutBase } from '../lib/paths';
+
+const here = withoutBase(Astro.url.pathname);
 ---
 
 <header
   id="site-header"
   data-tone="butter"
-  class="site-header fixed inset-x-0 top-0 z-50 h-nav border-b px-gutter pt-3 transition-colors duration-300"
+  class="site-header fixed inset-x-0 top-0 z-50 h-nav border-b px-gutter pt-3 transition-colors duration-300 ease-in-out"
 >
   <div class="grid-split items-start">
-    <!-- -mx-3 cancels the padding so the wordmark sits on the page gutter; the padding just enlarges the click target. -->
-    <a href={withBase('/')} class="-mx-3 block w-fit px-3 py-2" aria-label="Cozm home">
-      <Logo class="w-[79px]" />
-    </a>
+    <div class="flex items-center justify-between lg:block">
+      <!-- -mx-3 cancels the padding so the wordmark sits on the page gutter; the padding just enlarges the click target. -->
+      <a href={withBase('/')} class="-mx-3 block w-fit px-3 py-2" aria-label="Cozm home">
+        <Logo class="w-[79px]" />
+      </a>
+
+      <!-- Mobile hamburger toggle -->
+      <button
+        type="button"
+        data-mobile-menu-toggle
+        aria-expanded="false"
+        aria-controls="mobile-nav"
+        aria-label="Open menu"
+        class="-mr-2 flex size-10 cursor-pointer items-center justify-center text-current lg:hidden"
+      >
+        <svg
+          data-icon-menu
+          viewBox="0 0 24 24"
+          class="size-6"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          aria-hidden="true"
+        >
+          <path d="M3 6h18M3 12h18M3 18h18"></path>
+        </svg>
+        <svg
+          data-icon-close
+          viewBox="0 0 24 24"
+          class="hidden size-6"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          aria-hidden="true"
+        >
+          <path d="M5 5l14 14M19 5L5 19"></path>
+        </svg>
+      </button>
+    </div>
 
     <!-- Desktop -->
     <nav class="hidden items-start justify-between lg:flex" aria-label="Primary">
@@ -43,30 +80,36 @@ import { withBase } from '../lib/paths';
         Talk to us
       </Button>
     </nav>
+  </div>
 
-    <!-- Mobile -->
-    <details class="group absolute top-3 right-gutter lg:hidden">
-      <summary
-        class="cursor-pointer list-none border border-current px-6 py-[9px] text-nav [&::-webkit-details-marker]:hidden"
-      >
-        <span class="group-open:hidden">Menu</span>
-        <span class="hidden group-open:inline">Close</span>
-      </summary>
-      <nav
-        class="site-header__menu absolute right-0 mt-2 flex w-56 flex-col border border-current p-4"
-        aria-label="Primary"
-      >
-        {
-          navLinks.map((link) => (
-            <a href={withBase(link.href)} class="py-3 text-nav text-(--nav-link)">
+  <!-- Mobile full-width drawer -->
+  <nav
+    id="mobile-nav"
+    data-mobile-menu
+    aria-label="Primary"
+    inert
+    class="site-header__menu fixed inset-x-0 top-nav bottom-0 z-40 flex flex-col justify-between overflow-y-auto px-gutter pt-6 pb-8 lg:hidden"
+  >
+    <ul class="flex flex-col">
+      {
+        navLinks.map((link) => (
+          <li>
+            <a
+              href={withBase(link.href)}
+              aria-current={link.href === here ? 'page' : undefined}
+              class="block py-4 text-title text-(--nav-link) transition-colors aria-[current=page]:text-(--nav-active)"
+            >
               {link.label}
             </a>
-          ))
-        }
-        <Button href={contactHref} variant="primary" size="sm" class="mt-2">Talk to us</Button>
-      </nav>
-    </details>
-  </div>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="pt-8">
+      <Button href={contactHref} variant="primary" size="lg">Talk to us</Button>
+    </div>
+  </nav>
 </header>
 
 <style>
@@ -83,6 +126,11 @@ import { withBase } from '../lib/paths';
     background-color: var(--header-bg);
     color: var(--header-fg);
     border-color: var(--header-rule);
+  }
+  /* When the mobile drawer is open over the hero, make the header bar solid black too. */
+  .site-header[data-menu-open]:not([data-scrolled]) {
+    background-color: var(--color-black);
+    border-color: rgb(254 253 222 / 0.2);
   }
   .site-header[data-scrolled] {
     --header-bg: var(--color-butter);
@@ -110,14 +158,40 @@ import { withBase } from '../lib/paths';
     --cta-bg: var(--color-butter);
     --cta-fg: var(--color-black);
   }
-  /* Mobile menu: black over the hero, the header's own colours after that. */
+  /* Mobile menu: black over the hero, the header's own colours after that.
+     Matches the header's 300ms ease-in-out so the bar colour and drawer open/close together. */
   .site-header__menu {
     background-color: var(--color-black);
     color: var(--color-butter);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-12px);
+    transition:
+      opacity 300ms ease-in-out,
+      transform 300ms ease-in-out,
+      visibility 300ms ease-in-out,
+      background-color 300ms ease-in-out,
+      color 300ms ease-in-out;
+  }
+  .site-header[data-menu-open] .site-header__menu {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0);
   }
   .site-header[data-scrolled] .site-header__menu {
     background-color: var(--header-bg);
     color: var(--header-fg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .site-header__menu {
+      transition: none;
+      transform: none;
+    }
+  }
+  :global(html.mobile-menu-open) {
+    overflow: hidden;
   }
 </style>
 
@@ -161,5 +235,37 @@ import { withBase } from '../lib/paths';
     addEventListener('scroll', queue, { passive: true });
     addEventListener('resize', queue);
     syncTone();
+
+    // Mobile menu drawer
+    const toggle = header.querySelector<HTMLButtonElement>('[data-mobile-menu-toggle]');
+    const menu = header.querySelector<HTMLElement>('[data-mobile-menu]');
+    const iconMenu = toggle?.querySelector('[data-icon-menu]');
+    const iconClose = toggle?.querySelector('[data-icon-close]');
+    const desktop = window.matchMedia('(min-width: 64rem)');
+
+    let menuOpen = false;
+    const setMenuOpen = (open: boolean) => {
+      if (!toggle || !menu) return;
+      menuOpen = open;
+      menu.inert = !open;
+      header.toggleAttribute('data-menu-open', open);
+      document.documentElement.classList.toggle('mobile-menu-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      iconMenu?.classList.toggle('hidden', open);
+      iconClose?.classList.toggle('hidden', !open);
+    };
+
+    toggle?.addEventListener('click', () => setMenuOpen(!menuOpen));
+    menu?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setMenuOpen(false)));
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menuOpen) {
+        setMenuOpen(false);
+        toggle?.focus();
+      }
+    });
+    desktop.addEventListener('change', (e) => {
+      if (e.matches) setMenuOpen(false);
+    });
   }
 </script>

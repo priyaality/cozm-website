@@ -57,7 +57,7 @@ const first = playlist[0];
   <div data-hero-fade aria-hidden="true" class="hero-player__fade pointer-events-none absolute inset-0 bg-black opacity-0"></div>
 
   <div
-    class="hero-reveal absolute bottom-6 left-gutter w-[min(22rem,calc(100vw-2*var(--spacing-gutter)-4.5rem))] sm:w-[24rem]"
+    class="hero-reveal absolute inset-x-gutter bottom-6 lg:right-auto lg:w-[24rem]"
   >
     <NowPlaying title={first.title} subtitle={first.subtitle} workHref={first.workHref} />
   </div>
@@ -68,7 +68,7 @@ const first = playlist[0];
     size="icon"
     data-scroll-cue
     aria-label="Scroll to content"
-    class="hero-reveal absolute right-gutter bottom-6"
+    class="hero-reveal absolute right-gutter bottom-6 max-lg:hidden"
   >
     <svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"
       ><path d="M12 4v16M5 13l7 7 7-7"></path></svg
@@ -474,8 +474,8 @@ const first = playlist[0];
       root.classList.add('hero-header-in');
       await fadeUp(nowPlayingWrap, 600);
 
-      // 5. Scroll-down button, then unlock scrolling.
-      await fadeUp(cue, 500);
+      // 5. Scroll-down button (desktop only), then unlock scrolling.
+      if (getComputedStyle(cue).display !== 'none') await fadeUp(cue, 500);
       unlock();
     };
 
