@@ -22,49 +22,56 @@ const social = [
 
 <section
   data-tone="red"
-  class="grid-split gap-y-10 border-t border-black bg-brick-red px-gutter text-butter py-8 lg:min-h-[calc(100svh-var(--spacing-nav))]"
+  class="grid grid-cols-1 gap-x-column-gap gap-y-6 border-t border-black bg-brick-red px-gutter py-8 text-butter lg:min-h-[calc(100svh-var(--spacing-nav))] lg:grid-cols-12"
 >
-  <div class="flex flex-col justify-center gap-4">
-    <h2 class="text-caption leading-[1.2] font-semibold text-black uppercase">Team</h2>
-    <div class="flex flex-col gap-6 text-lead">
-      {
-        team.bio.map((paragraph) => (
-          <p>
-            {typeof paragraph === 'string'
-              ? paragraph
-              : paragraph.map((part) =>
-                  typeof part === 'string' ? (
-                    part
-                  ) : (
-                    <a href={withBase(part.href)} class="text-black underline-offset-4 hover:underline focus-visible:underline">
-                      {part.label}
-                    </a>
-                  ),
-                )}
-          </p>
-        ))
-      }
+  <div class="contents lg:col-span-7 lg:flex lg:flex-col lg:justify-center lg:gap-4">
+    <h2 class="order-1 text-caption leading-[1.2] font-semibold text-black uppercase lg:order-none">Team</h2>
+    <div class="order-3 flex flex-col gap-4 lg:order-none">
+      <div class="flex flex-col gap-6 text-lead">
+        {
+          team.bio.map((paragraph) => (
+            <p>
+              {typeof paragraph === 'string'
+                ? paragraph
+                : paragraph.map((part) =>
+                    typeof part === 'string' ? (
+                      part
+                    ) : (
+                      <a
+                        href={withBase(part.href)}
+                        class="text-black underline-offset-4 hover:underline focus-visible:underline"
+                      >
+                        {part.label}
+                      </a>
+                    ),
+                  )}
+            </p>
+          ))
+        }
+      </div>
+      <ul class="flex gap-2">
+        {
+          social.map(({ label, href, Icon }) => (
+            <li>
+              <a
+                href={href}
+                target="_blank"
+                rel="noopener"
+                aria-label={`${label} (opens in a new tab)`}
+                class="grid size-8 place-items-center transition-opacity hover:opacity-60"
+              >
+                <Icon width={Icon.width} height={Icon.height} aria-hidden="true" focusable="false" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
     </div>
-    <ul class="flex gap-2">
-      {
-        social.map(({ label, href, Icon }) => (
-          <li>
-            <a
-              href={href}
-              target="_blank"
-              rel="noopener"
-              aria-label={`${label} (opens in a new tab)`}
-              class="grid size-8 place-items-center transition-opacity hover:opacity-60"
-            >
-              <Icon width={Icon.width} height={Icon.height} aria-hidden="true" focusable="false" />
-            </a>
-          </li>
-        ))
-      }
-    </ul>
   </div>
 
-  <div class="relative aspect-[554/613] overflow-hidden border border-black lg:aspect-auto">
+  <div
+    class="relative order-2 aspect-[554/613] overflow-hidden border border-black lg:order-none lg:col-span-5 lg:aspect-auto"
+  >
     <Image
       src={photo}
       alt={team.name}
