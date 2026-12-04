@@ -48,8 +48,8 @@
   /* ---------- Type scale ----------
      Sizes, spacing, line heights and weights from Figma (headings are
      Plus Jakarta Sans SemiBold). */
-  /* display — page headlines and the day dial's numerals. 104 / 100% / -6% / 600 */
-  --text-display: clamp(3rem, 1rem + 6.5vw, 6.5rem);
+  /* display — page headlines and the day dial's numerals. 104 / 100% / -6% / 600; 42 on phones (up to ~480px wide) */
+  --text-display: clamp(2.625rem, 0.5rem + 7.1vw, 6.5rem);
   --text-display--line-height: 1;
   --text-display--letter-spacing: -0.06em;
   --text-display--font-weight: 600;
@@ -59,14 +59,6 @@
   --text-headline--line-height: 1;
   --text-headline--letter-spacing: -0.03em;
   --text-headline--font-weight: 550;
-
-  /* strip — the names on the "What we do" accordion's strips (/approach), set
-     on their side. 72 / 100% / -4% / 600; scales with the viewport width
-     (72px at 1512) so the seven strips fit side by side. */
-  --text-strip: min(4.5rem, 4.762vw);
-  --text-strip--line-height: 1;
-  --text-strip--letter-spacing: -0.04em;
-  --text-strip--font-weight: 600;
 
   /* title — card titles. 32 / 120% / -2% / 600 */
   --text-title: clamp(1.5rem, 1.3rem + 0.8vw, 2rem);
@@ -159,7 +151,6 @@
      the default, Sora) ignore it. */
   .text-display,
   .text-headline,
-  .text-strip,
   .text-title {
     font-family: var(--font-heading);
     font-variation-settings: "opsz" var(--heading-opsz, 72);

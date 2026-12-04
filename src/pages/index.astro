@@ -6,7 +6,7 @@ import Button from '../components/ui/Button.astro';
 import HeroPlayer from '../components/hero/HeroPlayer.astro';
 import LogoTicker from '../components/LogoTicker.astro';
 import FeaturedWork from '../components/FeaturedWork.astro';
-import WhatWeDo from '../components/approach/WhatWeDo.astro';
+import WhatWeDoCards from '../components/approach/WhatWeDoCards.astro';
 import ScriptPage from '../components/script/ScriptPage.astro';
 import ScrollWordReveal from '../components/ScrollWordReveal.astro';
 import Footer from '../components/Footer.astro';
@@ -44,7 +44,7 @@ import { heroPlaylist, homeStatement, offerings } from '../data/site';
 
     <!-- What we do (#services: the nav's "Services" and cozm.in/#services land here, its top just below the header) -->
     <div id="services" class="scroll-mt-nav">
-      <WhatWeDo items={offerings} />
+      <WhatWeDoCards items={offerings} />
     </div>
 
     <!-- Approach -->
