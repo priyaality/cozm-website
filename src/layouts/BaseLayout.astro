@@ -3,6 +3,7 @@ import Fonts from '../components/head/Fonts.astro';
 import Seo from '../components/head/Seo.astro';
 import '../styles/global.css';
 import FontPicker from '../components/dev/FontPicker.astro';
+import ContactModal from '../components/ui/ContactModal.astro';
 import CopyEmailOnClick from '../components/ui/CopyEmailOnClick.astro';
 import PageTransition from '../components/PageTransition.astro';
 import { seo } from '../data/seo';
@@ -49,6 +50,7 @@ const { title = seo.defaultTitle, description = seo.defaultDescription, noindex 
     >
     <PageTransition />
     <slot />
+    <ContactModal />
     <CopyEmailOnClick />
     <FontPicker />
     <script>

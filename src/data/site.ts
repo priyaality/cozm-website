@@ -20,11 +20,11 @@ import type { ClientLogoKey } from './logos';
 export const contactHref: string | undefined = 'mailto:palash@cozm.in';
 
 export const navLinks = [
+  { label: 'Featured work', href: '/work' },
   { label: 'Services', href: '/#services' },
   { label: 'Approach', href: '/approach' },
-  { label: 'Work', href: '/work' },
-  { label: 'Originals', href: '/originals' },
   { label: 'About', href: '/about' },
+  { label: 'COZM Originals', href: '/originals' },
 ];
 
 /**
@@ -201,8 +201,7 @@ export const workProjects: WorkProject[] = [
       'Long, unhurried conversations that go past the press release: how India’s most consequential business leaders think, decide and live. Made for people who want the story behind the companies they invest in, work for and compete with.',
     facts: [
       { label: 'Host', value: 'Suketu Shah' },
-      { label: 'Views (till date)', value: '1,457,690' },
-      { label: 'Subscribers', value: COUNT_TBC },
+      { label: 'Views (till date)', value: '3 million+' },
       {
         label: 'Notable guests',
         value: 'Sajjan Jindal, Harsh Mariwala, Ronnie Screwvala, Ajay Piramal, Ashish Dhawan, Falguni Nayar',
@@ -220,7 +219,7 @@ export const workProjects: WorkProject[] = [
       { label: 'Made for', value: 'CapMint' },
       { label: 'Acquired by', value: 'AlphaGrep' },
       { label: 'Episodes', value: '25', newRow: true },
-      { label: 'Views (till date)', value: '2,683,450' },
+      { label: 'Views (till date)', value: '2.5 million+' },
       { label: 'Subscribers', value: COUNT_TBC },
     ],
     watch: 'https://www.youtube.com/@CapMintStories',
@@ -228,13 +227,12 @@ export const workProjects: WorkProject[] = [
   },
   {
     item: work('How I Masaba'),
-    category: 'Podcast (audio only)',
+    category: 'Podcast',
     about:
       'Masaba Gupta in conversation with women at the top of their fields, on the work, the doubts and the discipline behind it.',
     facts: [
       { label: 'Host', value: 'Masaba Gupta' },
       { label: 'Commissioned by', value: 'Luminary' },
-      { label: 'Views (till date)', value: COUNT_TBC },
       {
         label: 'Notable guests',
         value: 'Sania Mirza, Faye D’Souza, Anoushka Shankar, Maitreyi Ramakrishnan and Mithali Raj',
@@ -253,7 +251,7 @@ export const workProjects: WorkProject[] = [
     facts: [
       { label: 'Made for', value: 'Elixir Equities' },
       { label: 'Views (till date)', value: COUNT_TBC },
-      { label: 'Subscribers', value: '~500 → 186K' },
+      { label: 'Subscribers', value: '186k+' },
     ],
     credit: 'Built with COZM, run in-house since the handover',
     watch: 'https://www.youtube.com/@paisasmart',
@@ -263,11 +261,8 @@ export const workProjects: WorkProject[] = [
     item: work('Musings'),
     category: 'Podcast',
     about:
-      'Candid conversations featuring two star employees of MyMuse. The property was built with an objective to attract the best culture-fit employees to MyMuse. RIP Arman Ahluwalia <3',
-    facts: [
-      { label: 'Views (till date)', value: COUNT_TBC },
-      { label: 'Subscribers', value: COUNT_TBC },
-    ],
+      'Candid conversations featuring two star employees of MyMuse. The property was built with an objective to attract the best culture-fit employees to MyMuse.\nRIP Arman Ahluwalia <3',
+    facts: [],
     watch: 'https://www.youtube.com/playlist?list=PLZQfh7ogITTKVADa-ohO41WQXhZinhsnv',
     video: { src: withBase('/video/work/musings.mp4') },
   },
@@ -315,10 +310,9 @@ export const originals: Original[] = [
       { label: 'Host', value: 'Palash Kulkarni' },
       { label: 'Platform', value: 'Spotify, YouTube' },
     ],
-    // TODO: real links.
     links: [
-      { label: 'Listen on Spotify', href: '#' },
-      { label: 'Watch on YouTube', href: '#' },
+      { label: 'Listen on Spotify', href: 'https://open.spotify.com/show/3C7zA4W2DQ9HIDvGUxjYhu' },
+      { label: 'Watch on YouTube', href: 'https://www.youtube.com/@AllRiskIsCreativePod' },
     ],
     video: { src: withBase('/video/originals/all-risk-is-creative.mp4') },
   },
@@ -338,16 +332,26 @@ export const originals: Original[] = [
 export const aboutIntro = {
   heading: 'India’s smartest deserve',
   accent: 'intelligent content.',
-  subheading: 'COZM exists to make it, and to enable India’s companies able to make it themselves.',
+  subheading: 'COZM exists to make it, and to enable India’s companies to make it themselves.',
 };
 
 /** Why COZM exists — shown beside the illustration. */
-export const manifesto = {
+export const manifesto: { body: (string | (string | { em: string } | { label: string; href: string })[])[] } = {
   body: [
     'Indian media has long underestimated its audience. From films to podcasts, the instinct has been to serve the lowest common denominator.',
-    'So the most curious and ambitious Indians, hungry to learn and to grow, spend their attention elsewhere. Their media diet is mostly Western, not about them, and not made by them. COZM’s raison d’être is to change that.',
+    [
+      'So the most curious and ambitious Indians, hungry to learn and to grow, spend their attention elsewhere. Their media diet is mostly Western, not about them, and not made by them. COZM’s ',
+      { em: 'raison d’être' },
+      ' is to change that.',
+    ],
     'It is also a sound business. India’s top 10% is about 140 million people, and they are its emerging consumer class. Get a piece of their mind and you get a piece of their wallet.',
-    'We do it two ways: with companies, by building great content and media capability inside them, and on our own, through COZM Originals.',
+    [
+      'We do it two ways: ',
+      { label: 'with companies', href: '/work' },
+      ', by building great content and media capability inside them, and on our own, through ',
+      { label: 'COZM Originals', href: '/originals' },
+      '.',
+    ],
   ],
 };
 
@@ -367,12 +371,16 @@ type BioPart = string | { label: string; href: string };
 export const team = {
   name: 'Palash Kulkarni',
   bio: [
-    'Palash Kulkarni is the founder of COZM. He is a writer, producer and creator who works where business and storytelling meet.',
-    'He studied engineering at IIT Bombay and has worked with Bain & Company, Disney+ Hotstar and Rainshine Entertainment, a media investment fund. That mix of consultant, investor and creator is COZM’s edge: he translates business goals into creative ones.',
+    'Palash Kulkarni leads a team of creatives with strong business, tech or generalist backgrounds for projects.',
+    'Palash is a writer, producer and creator working where business and storytelling meet. He studied engineering at IIT Bombay and has worked with Bain & Company, Disney+ Hotstar and Rainshine Entertainment, a media investment fund. That mix of consultant, investor and creator is COZM’s edge: he translates business goals into creative ones.',
     [
       'Palash hosts ',
       { label: 'All Risk Is Creative', href: '/originals' },
-      ', writes about the business of creativity on Substack, and makes documentaries and short films.',
+      ', writes about the business of creativity on ',
+      { label: 'Substack', href: 'https://substack.com/@palashk' },
+      ', and makes ',
+      { label: 'short films', href: 'https://shorted.in/short-films/body-life-nature/' },
+      '.',
     ],
   ] as (string | BioPart[])[],
   social: {
@@ -447,6 +455,8 @@ export interface Offering {
   subtitle?: string;
   /** One line, shown when this offering is highlighted. */
   description: string;
+  /** Optional closing line shown at the end of the card. */
+  note?: string;
   /** Clients for this offering ("Clients include:" logos under the description). Empty hides the row. */
   clients: ClientLogoKey[];
   /** Image for the card version. Until real images exist, a blank white card is shown. */
@@ -491,6 +501,7 @@ export const offerings: Offering[] = [
     subtitle: 'especially for beginners!',
     description:
       'A series of weekly consulting calls for a month with Palash Kulkarni for individuals wanting to create content. By the end of the month, you will have your very own content property, the first few content pieces created and released, and a clear path forward for creating content consistently.',
+    note: 'Contact us for pricing and approach.',
     clients: [],
     image: serviceConsulting,
   },

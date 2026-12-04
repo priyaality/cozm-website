@@ -66,4 +66,5 @@ export const tickerLogos: ClientLogo[] = [
   clientLogos.cokeStudio,
   clientLogos.capMint,
   clientLogos.paisaSmart,
+  clientLogos.sopa,
 ];

@@ -17,6 +17,7 @@
 import PlayerCard from './PlayerCard.astro';
 import NowPlaying from './NowPlaying.astro';
 import Button from '../ui/Button.astro';
+import heroThumb from '../../assets/hero/uncovered-thumb.jpg';
 import type { HeroPlaylistItem } from '../../data/site';
 
 interface Props {
@@ -30,6 +31,7 @@ interface Props {
 
 const { playlist, duration = '0:30', next } = Astro.props;
 const first = playlist[0];
+const second = playlist[1] ?? first;
 ---
 
 <!-- Sand while the player card loads; the video covers it once expanded. -->
@@ -44,6 +46,7 @@ const first = playlist[0];
       <video
         data-hero-video
         src={first.src}
+        poster={heroThumb.src}
         class="absolute inset-0 size-full object-cover"
         muted
         playsinline
@@ -59,7 +62,12 @@ const first = playlist[0];
   <div
     class="hero-reveal absolute inset-x-gutter bottom-6 lg:right-auto lg:w-[24rem]"
   >
-    <NowPlaying title={first.title} subtitle={first.subtitle} workHref={first.workHref} />
+    <NowPlaying
+      title={first.title}
+      subtitle={first.subtitle}
+      workHref={first.workHref}
+      alsoPlayingHref={second.workHref}
+    />
   </div>
 
   <Button
@@ -161,6 +169,7 @@ const first = playlist[0];
     const prevBtn = hero.querySelector<HTMLButtonElement>('[data-now-playing-prev]');
     const nextBtn = hero.querySelector<HTMLButtonElement>('[data-now-playing-next]');
     const workLink = hero.querySelector<HTMLAnchorElement>('[data-now-playing-link]');
+    const alsoPlayingLink = hero.querySelector<HTMLAnchorElement>('[data-now-playing-also]');
     const titleEl = hero.querySelector<HTMLElement>('[data-now-playing-title]');
     const subtitleEl = hero.querySelector<HTMLElement>('[data-now-playing-subtitle]');
     const seekBar = hero.querySelector<HTMLElement>('[data-now-playing-seek]');
@@ -383,7 +392,9 @@ const first = playlist[0];
       if (!video || playlist.length === 0) return;
       currentIndex = (index + playlist.length) % playlist.length;
       const item = playlist[currentIndex];
+      const nextItem = playlist[(currentIndex + 1) % playlist.length];
       if (workLink) workLink.href = item.workHref;
+      if (alsoPlayingLink && nextItem) alsoPlayingLink.href = nextItem.workHref;
       if (titleEl) titleEl.textContent = item.title;
       if (subtitleEl) subtitleEl.textContent = item.subtitle;
       setSeekVisual(0);
@@ -430,6 +441,7 @@ const first = playlist[0];
       applyCover();
       card.style.opacity = '1';
       chrome.style.opacity = '0';
+      if (fade) fade.style.opacity = '';
       [nowPlayingWrap, cue].forEach((el) => {
         el.style.visibility = 'visible';
         el.style.opacity = '1';
@@ -467,8 +479,22 @@ const first = playlist[0];
       await tween(card, rest, { transform: t.transform }, 1200, EASE_IN_OUT);
       expanded = true;
 
-      // 3. Play.
-      play();
+      // 3. Quick dip to black so the poster swaps cleanly to the first video frame.
+      if (fade) {
+        await tween(fade, { opacity: '0' }, { opacity: '1' }, 180, EASE_OUT_PLAIN);
+        play();
+        await Promise.race([
+          new Promise<void>((resolve) => video?.addEventListener('playing', () => resolve(), { once: true })),
+          wait(150),
+        ]);
+        void tween(fade, { opacity: '1' }, { opacity: '0' }, 220, EASE_OUT_PLAIN)
+          .catch(() => {})
+          .finally(() => {
+            fade.style.opacity = '';
+          });
+      } else {
+        play();
+      }
 
       // 4. "Now playing" card + header together (the header fades via CSS, 600ms).
       root.classList.add('hero-header-in');
@@ -484,6 +510,7 @@ const first = playlist[0];
       if (video.paused) video.play().catch(() => {});
       else video.pause();
     });
+    video?.addEventListener('playing', () => video.removeAttribute('poster'), { once: true });
     video?.addEventListener('play', syncToggle);
     video?.addEventListener('pause', syncToggle);
     video?.addEventListener('timeupdate', syncSeek);

@@ -24,7 +24,7 @@ interface Props {
 }
 
 const defaults = {
-  heading: 'If you want to make great content, or build a media company inside your company, let’s talk.',
+  heading: 'Want to make great content or build your internal media house? Let’s talk.',
 };
 const { heading = defaults.heading, lead, accent, rule = 'black' } = Astro.props;
 ---
@@ -61,7 +61,7 @@ const { heading = defaults.heading, lead, accent, rule = 'black' } = Astro.props
     </div>
 
     <div class="flex flex-col gap-[22px]">
-      <h2 class="text-headline lg:text-right">
+      <h2 class="text-headline text-pretty lg:text-right">
         {lead && <span class="text-brick-red">{lead} </span>}
         {heading}
         {accent && <span class="text-brick-red"> {accent}</span>}

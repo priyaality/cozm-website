@@ -18,6 +18,7 @@ const social = [
   { label: `${team.name} on LinkedIn`, href: team.social.linkedin, Icon: linkedinIcon },
   { label: `${team.name} on Substack`, href: team.social.substack, Icon: substackIcon },
 ];
+const isExternal = (href: string) => /^https?:\/\//.test(href);
 ---
 
 <section
@@ -39,9 +40,11 @@ const social = [
                     ) : (
                       <a
                         href={withBase(part.href)}
+                        {...(isExternal(part.href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                         class="text-black underline-offset-4 hover:underline focus-visible:underline"
                       >
                         {part.label}
+                        {isExternal(part.href) && <span class="sr-only"> (opens in a new tab)</span>}
                       </a>
                     ),
                   )}

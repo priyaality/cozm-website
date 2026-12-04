@@ -18,11 +18,13 @@ import { withBase } from '../../lib/paths';
 interface Props {
   title: string;
   subtitle: string;
-  /** Link to /work with this item's accordion expanded. */
+  /** Link to /work rotated to start with this item. */
   workHref: string;
+  /** Link to /work rotated to start with the next item in the queue. */
+  alsoPlayingHref?: string;
 }
 
-const { title, subtitle, workHref } = Astro.props;
+const { title, subtitle, workHref, alsoPlayingHref = withBase('/work') } = Astro.props;
 
 // Sine wave for the seek bar: 4 cycles across x = [6, 314] in a 320×20 viewBox.
 // HeroPlayer uses the exact same constants to position the playhead dot on the curve.
@@ -131,9 +133,10 @@ const wavePath = Array.from({ length: STEPS + 1 }, (_, i) => {
     </div>
   </div>
 
-  <!-- Footer CTA: opens /work -->
+  <!-- Footer CTA: opens /work rotated to the next project in the queue -->
   <a
-    href={withBase('/work')}
+    data-now-playing-also
+    href={alsoPlayingHref}
     class="flex items-center justify-between border-t border-black px-3 py-2.5 text-black transition-colors hover:text-brick-red focus-visible:text-brick-red"
   >
     <span class="flex items-center gap-2">
