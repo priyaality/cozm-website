@@ -105,7 +105,11 @@
   --text-caption--font-weight: 450;
 
   /* ---------- Spacing ---------- */
-  --spacing-gutter: clamp(1.25rem, -0.25rem + 6vw, 5rem); /* page side padding: 80px at desktop */
+  --spacing-gutter: clamp(
+    1.25rem,
+    -0.25rem + 6vw,
+    5rem
+  ); /* page side padding: 80px at desktop, 16px on phones (below) */
   --spacing-section: clamp(3rem, 1.75rem + 5vw, 5rem); /* section vertical padding: 80px */
   --spacing-column-gap: 1rem; /* 16px gap between the 12 grid columns */
   --spacing-nav: 3.875rem; /* 62px fixed header height: 12px above the 38px CTA, 11px + the 1px rule below */
@@ -115,6 +119,13 @@
 
   /* ---------- Breakpoints ---------- */
   --breakpoint-lg: 64rem;
+}
+
+/* Phones (below sm, 640px): a flat 16px page gutter instead of the fluid one. */
+@media (width < 40rem) {
+  :root {
+    --spacing-gutter: 1rem;
+  }
 }
 
 /* Primary CTA colours follow the section behind them (sections mark their
