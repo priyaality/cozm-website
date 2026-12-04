@@ -1,18 +1,148 @@
 ---
 /**
- * Manifesto — why COZM exists (Figma 241:2765). The copy fills the first 7
- * grid columns; a white frame (ink rule on its left) fills the last 5 and runs
- * out to the right edge of the screen, the full height of the section. On desktop the section
- * fills the visible area below the header, with the copy centred vertically.
+ * Manifesto — why COZM exists (Figma 320:4067). A collage of two tilted film
+ * strips (behind-the-scenes photos) fills the first 7 grid columns, bleeding
+ * to the left edge of the screen; the copy fills the last 5, centred
+ * vertically. On desktop the section fills the visible area below the header.
+ *
+ * Collage geometry is Figma's, in design units (--u): the panel is 878 × 714 in
+ * Figma, and --u scales that box to cover the panel at any size (kept against
+ * the copy and centred vertically, the overflow clipped), so the composition
+ * holds as the panel changes shape.
+ *
+ * Parallax: while the section crosses the viewport, each strip slides along
+ * its own length (the translate comes after the rotate, so it runs along the
+ * tilt), the two in opposite directions, like film running through a gate.
+ * Each strip carries an extra frame past both ends of the Figma composition,
+ * out of view at rest, so the travel never reveals an end. Off with
+ * prefers-reduced-motion (the strips sit where Figma has them).
  */
+import { Image } from 'astro:assets';
 import { manifesto } from '../../data/site';
 import { withBase } from '../../lib/paths';
+import photo1 from '../../assets/about/manifesto/image-1.png';
+import photo2 from '../../assets/about/manifesto/image-2.png';
+import photo3 from '../../assets/about/manifesto/image-3.png';
+import photo4 from '../../assets/about/manifesto/image-4.png';
+import photo5 from '../../assets/about/manifesto/image-5.png';
+
+type Photo = typeof photo1;
+interface Frame {
+  photo: Photo;
+  /** Frame height in design units; omit to share the strip's height equally. */
+  height?: number;
+  /** Figma's crop of the photo inside the frame (percentages of the frame); omit for object-fit: cover. */
+  crop?: { width: number; height: number; left: number; top: number };
+  /** An extra frame past the end of the Figma strip (only seen while the strip moves). */
+  extra?: boolean;
+}
+interface Strip {
+  id: 'big' | 'small';
+  /** Strip width in design units (the 48-unit sprocket columns on each side included). */
+  width: number;
+  /** Rotation in degrees (Figma). */
+  angle: number;
+  /** Centre of the strip in the 878 × 714 panel (Figma). */
+  x: number;
+  y: number;
+  /** Parallax travel along the strip, design units each way; the sign sets the direction. */
+  travel: number;
+  frames: Frame[];
+}
+
+/** The Figma strips are 904 units long (28 sprocket holes); extras add one frame + gap at each end. */
+const strips: Strip[] = [
+  {
+    id: 'small',
+    width: 346,
+    angle: 7.91,
+    x: 661.59,
+    y: 347.52,
+    travel: 56,
+    frames: [
+      { photo: photo5, height: 296, extra: true },
+      { photo: photo1, height: 296, crop: { width: 100, height: 159.56, left: 0, top: -46.33 } },
+      { photo: photo3, height: 296 },
+      { photo: photo4, height: 296 },
+      { photo: photo2, height: 296, extra: true },
+    ],
+  },
+  {
+    id: 'big',
+    width: 527,
+    angle: -11.05,
+    x: 227.25,
+    y: 408.12,
+    travel: -56,
+    frames: [
+      { photo: photo4, height: 400, extra: true },
+      { photo: photo2, height: 496, crop: { width: 148.74, height: 271, left: 0.09, top: -18.36 } },
+      { photo: photo5, height: 400 },
+      { photo: photo3, height: 400, extra: true },
+    ],
+  },
+];
+
+const GAP = 8;
+const stripLength = (strip: Strip) =>
+  strip.frames.reduce((sum, frame) => sum + (frame.height ?? 0), 0) + GAP * (strip.frames.length - 1);
+/** How far the strip runs past the Figma strip's top end: the extra frame(s) before the first real one. */
+const leadIn = (strip: Strip) => {
+  let length = 0;
+  for (const frame of strip.frames) {
+    if (!frame.extra) break;
+    length += (frame.height ?? 0) + GAP;
+  }
+  return length;
+};
 ---
 
 <section
   data-tone="red"
+  data-manifesto
   class="grid-split gap-y-8 border-t border-black bg-brick-red px-gutter text-butter lg:min-h-[calc(100svh-var(--spacing-nav))]"
 >
+  <!-- Collage. -mx-gutter / -ml-gutter: bleeds to the screen edge; on desktop it also
+       spans the column gap, so it meets the copy's column as in Figma. -->
+  <div
+    aria-hidden="true"
+    class="manifesto-collage relative -mx-gutter aspect-[878/714] overflow-clip lg:mr-[calc(-1*var(--spacing-column-gap))] lg:-ml-gutter lg:aspect-auto"
+  >
+    {
+      strips.map((strip) => (
+        <div
+          class="manifesto-strip"
+          style={`--w: ${strip.width}; --h: ${stripLength(strip)}; --x: ${strip.x}; --y: ${strip.y}; --angle: ${strip.angle}deg; --travel: ${strip.travel}; --lead: ${leadIn(strip)}`}
+        >
+          <div class="manifesto-strip__sprockets" />
+          <div class="manifesto-strip__frames">
+            {strip.frames.map((frame) => (
+              <div
+                class="manifesto-strip__frame"
+                style={frame.height ? `--fh: ${frame.height}` : undefined}
+              >
+                <Image
+                  src={frame.photo}
+                  alt=""
+                  widths={[480, 760]}
+                  sizes="(min-width: 64rem) 40vw, 60vw"
+                  loading="lazy"
+                  class:list={[frame.crop ? 'absolute max-w-none' : 'size-full object-cover']}
+                  style={
+                    frame.crop
+                      ? `width: ${frame.crop.width}%; height: ${frame.crop.height}%; left: ${frame.crop.left}%; top: ${frame.crop.top}%`
+                      : undefined
+                  }
+                />
+              </div>
+            ))}
+          </div>
+          <div class="manifesto-strip__sprockets" />
+        </div>
+      ))
+    }
+  </div>
+
   <div class="flex flex-col justify-center gap-6 py-8">
     {
       manifesto.body.map((paragraph) => (
@@ -22,12 +152,10 @@ import { withBase } from '../../lib/paths';
             : paragraph.map((part) =>
                 typeof part === 'string' ? (
                   part
-                ) : 'em' in part ? (
-                  <em class="italic">{part.em}</em>
                 ) : (
                   <a
                     href={withBase(part.href)}
-                    class="text-black underline-offset-4 hover:underline focus-visible:underline"
+                    class="underline underline-offset-4 transition-opacity hover:opacity-70 focus-visible:opacity-70"
                   >
                     {part.label}
                   </a>
@@ -37,7 +165,88 @@ import { withBase } from '../../lib/paths';
       ))
     }
   </div>
-
-  <!-- White frame (placeholder for a visual). -mr-gutter: bleeds into the right page margin. -->
-  <div aria-hidden="true" class="-mx-gutter aspect-[4/5] border-black bg-paper max-lg:border-y lg:mx-0 lg:-mr-gutter lg:aspect-auto lg:border-l"></div>
 </section>
+
+<style>
+  .manifesto-collage {
+    container-type: size;
+    /* One Figma unit: the 878 × 714 panel scaled to cover this box. */
+    --u: max(calc(100cqw / 878), calc(100cqh / 714));
+    /* Scroll progress through the section, 0 → 1 (set by the script; 0.5 = Figma's layout). */
+    --p: 0.5;
+  }
+  /* The stacked (mobile) collage takes its height from the aspect ratio. */
+  @media (width < 64rem) {
+    .manifesto-collage {
+      container-type: inline-size;
+      --u: calc(100cqw / 878);
+    }
+  }
+
+  .manifesto-strip {
+    position: absolute;
+    /* The panel's 878 × 714 box: right edge on the collage's (next to the copy, as in
+       Figma), centred vertically; any extra width runs off the left of the screen. */
+    left: calc(100% - (878 - var(--x)) * var(--u));
+    top: calc(50% + (var(--y) - 357) * var(--u));
+    display: flex;
+    width: calc(var(--w) * var(--u));
+    height: calc(var(--h) * var(--u));
+    background-color: var(--color-brick-red);
+    transform: translate(-50%, -50%) rotate(var(--angle))
+      translateY(calc((var(--p) - 0.5) * 2 * var(--travel) * var(--u)));
+    will-change: transform;
+  }
+  /* The large strip lies over the small one (Figma's stacking). */
+  .manifesto-strip:last-child {
+    z-index: 1;
+  }
+
+  /* Sprocket holes: 32 × 24, 4px corners, every 32 units, 8 in from each edge
+     (Figma's 28-hole columns), repeated over the extra frames too. */
+  .manifesto-strip__sprockets {
+    flex: none;
+    width: calc(48 * var(--u));
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 32'%3E%3Crect x='8.5' y='0.5' width='31' height='23' rx='3.5' fill='%23a53333' stroke='%230a0501' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+    background-repeat: repeat-y;
+    background-size: calc(48 * var(--u)) calc(32 * var(--u));
+    /* Line the holes up with the Figma strip's first hole, past the lead-in frames. */
+    background-position: 0 calc((var(--lead) + 8) * var(--u));
+  }
+
+  .manifesto-strip__frames {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: calc(8 * var(--u));
+    min-width: 0;
+  }
+  .manifesto-strip__frame {
+    position: relative;
+    flex: none;
+    height: calc(var(--fh) * var(--u));
+    overflow: hidden;
+    border: 1px solid var(--color-black);
+    background-color: var(--color-black);
+  }
+</style>
+
+<script>
+  import { trackScrollProgress } from '../../scripts/scroll-progress';
+
+  const section = document.querySelector<HTMLElement>('[data-manifesto]');
+  const collage = section?.querySelector<HTMLElement>('.manifesto-collage');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (section && collage && !reducedMotion.matches) {
+    // From the section's top entering at the bottom of the screen to its bottom leaving at the top.
+    trackScrollProgress(
+      section,
+      [
+        [0, 1],
+        [1, 0],
+      ],
+      (progress) => collage.style.setProperty('--p', progress.toFixed(4)),
+    );
+  }
+</script>

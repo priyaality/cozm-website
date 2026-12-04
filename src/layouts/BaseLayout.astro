@@ -3,10 +3,11 @@ import Fonts from '../components/head/Fonts.astro';
 import Seo from '../components/head/Seo.astro';
 import '../styles/global.css';
 import FontPicker from '../components/dev/FontPicker.astro';
-import ContactModal from '../components/ui/ContactModal.astro';
+import ContactDrawer from '../components/ui/ContactDrawer.astro';
 import CopyEmailOnClick from '../components/ui/CopyEmailOnClick.astro';
 import PageTransition from '../components/PageTransition.astro';
 import { seo } from '../data/seo';
+import { withoutBase } from '../lib/paths';
 
 interface Props {
   title?: string;
@@ -15,11 +16,15 @@ interface Props {
   noindex?: boolean;
 }
 
-const { title = seo.defaultTitle, description = seo.defaultDescription, noindex = false } = Astro.props;
+const { title: pageTitle = seo.defaultTitle, description = seo.defaultDescription, noindex = false } = Astro.props;
+
+// /contact renders the home page with the contact drawer already open (src/pages/contact.astro).
+const contactOpen = withoutBase(Astro.url.pathname) === '/contact';
+const title = contactOpen ? 'Contact us — Cozm' : pageTitle;
 ---
 
 <!doctype html>
-<html lang={seo.lang}>
+<html lang={seo.lang} data-contact={contactOpen ? 'open' : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -50,7 +55,7 @@ const { title = seo.defaultTitle, description = seo.defaultDescription, noindex 
     >
     <PageTransition />
     <slot />
-    <ContactModal />
+    <ContactDrawer open={contactOpen} {pageTitle} />
     <CopyEmailOnClick />
     <FontPicker />
     <script>

@@ -1,0 +1,330 @@
+---
+/**
+ * ContactDrawer — the /contact page, shown as a drawer that comes down from
+ * above the page (Figma: node 488:1096), like works.studio's /about tray.
+ *
+ *   open   clicking a "Contact us" CTA ([data-contact-open], a link to /contact)
+ *          pushes /contact onto the history and slides the drawer down from
+ *          above the viewport. The page (content and header together) is
+ *          pushed down with it, so the drawer fills the viewport and the
+ *          header ends up docked at the bottom, over the drawer's last 62px.
+ *   close  the Close button, the "Contact us" CTA again (it toggles, like an
+ *          accordion), Escape or the browser's Back button reverses it
+ *          and puts the previous URL back. Opened from another page, Close
+ *          steps back through the history. Arriving at /contact directly
+ *          (src/pages/contact.astro renders the home page with the drawer
+ *          already open), Close swaps the URL to the home page instead.
+ *
+ * Motion: 800ms cubic-bezier(0.25, 1, 0.5, 1), fitted to works.studio's tray
+ * (within ~3px at every frame). The drawer, the header and the page content
+ * all move on the same curve, so the drawer's bottom edge stays on the top of
+ * the page all the way down. State lives on <html> as data-contact:
+ * closed (absent) → ready → open → closing → closed. Instant with
+ * prefers-reduced-motion.
+ *
+ * Colours follow the nav's at the moment it opens (Figma: black 488:1096,
+ * butter 493:1232, brick red 493:1264), so the drawer and the nav docked at its
+ * bottom read as one piece. Over the home hero the nav counts as black.
+ *
+ * Page content is moved with transforms on <main> and the footer. Pinned
+ * sections are position: sticky, which still works inside a transform; the
+ * header is fixed and moved on its own.
+ */
+import whatsappIcon from '../../assets/icons/contact/whatsapp.svg';
+import xIcon from '../../assets/icons/contact/x.svg';
+import linkedinIcon from '../../assets/icons/contact/linkedin.svg';
+import envelopeIcon from '../../assets/icons/contact/envelope.svg';
+import arrowUpRightIcon from '../../assets/icons/contact/arrow-up-right.svg';
+import { contactHref, team } from '../../data/site';
+
+interface Props {
+  /** Render the drawer open (the /contact page itself). */
+  open?: boolean;
+  /** The page's own title, restored when the drawer closes after a direct visit to /contact. */
+  pageTitle?: string;
+}
+
+const { open = false, pageTitle } = Astro.props;
+
+const allActions = [
+  {
+    id: 'whatsapp',
+    label: 'Message Palash on WhatsApp',
+    href: team.social.whatsapp,
+    icon: whatsappIcon,
+    external: true,
+  },
+  {
+    id: 'x',
+    label: 'Message Palash on X/Twitter',
+    href: team.social.x,
+    icon: xIcon,
+    external: true,
+  },
+  {
+    id: 'linkedin',
+    label: 'Message Palash on LinkedIn',
+    href: team.social.linkedin,
+    icon: linkedinIcon,
+    external: true,
+  },
+  {
+    id: 'email',
+    label: 'Send Palash an email',
+    href: contactHref ?? 'mailto:palash@cozm.in',
+    icon: envelopeIcon,
+    external: false,
+  },
+];
+// Rows without a link yet are left out.
+const actions = allActions.filter((action) => Boolean(action.href));
+
+const maskStyle = (src: string) => `mask: url(${src}) center / contain no-repeat`;
+---
+
+<aside
+  id="contact-drawer"
+  data-contact-drawer
+  data-page-title={open ? pageTitle : undefined}
+  data-contact-tone="black"
+  aria-labelledby="contact-drawer-title"
+  inert={!open}
+  class="contact-drawer fixed inset-x-0 top-0 z-[45] flex flex-col bg-(--drawer-bg) px-gutter pb-nav text-(--drawer-fg)"
+>
+  <div class="flex justify-end p-2">
+    <button
+      type="button"
+      data-contact-close
+      class="button-pad cursor-pointer text-nav leading-none font-semibold text-(--drawer-close) transition-opacity [--btn-py:0.625rem] hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+    >
+      <span class="button-label">Close</span>
+    </button>
+  </div>
+
+  <div class="flex flex-1 flex-col justify-center gap-8 lg:flex-row lg:items-center lg:gap-4">
+    <h2 id="contact-drawer-title" class="min-w-0 text-display lg:flex-1">Contact us</h2>
+
+    <ul class="flex w-full flex-col gap-2 lg:w-[34.625rem] lg:shrink-0">
+      {
+        actions.map((action) => (
+          <li>
+            <a
+              href={action.href}
+              {...(action.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+              class="group flex items-center gap-2 p-2 text-body transition-colors duration-150 hover:bg-(--drawer-hover) hover:text-butter focus-visible:bg-(--drawer-hover) focus-visible:text-butter focus-visible:outline-none"
+            >
+              <span aria-hidden="true" class="size-6 shrink-0 bg-current" style={maskStyle(action.icon.src)} />
+              <span class="min-w-0 flex-1">
+                {action.label}
+                {action.external && <span class="sr-only"> (opens in a new tab)</span>}
+              </span>
+              <span
+                aria-hidden="true"
+                class="size-6 shrink-0 bg-current opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+                style={maskStyle(arrowUpRightIcon.src)}
+              />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</aside>
+
+<style is:global>
+  :root {
+    --contact-duration: 800ms;
+    --contact-ease: cubic-bezier(0.25, 1, 0.5, 1);
+  }
+  /* Tones (see above). --drawer-close: the Close label; --drawer-hover: a row's hover fill. */
+  .contact-drawer {
+    --drawer-bg: var(--color-black);
+    --drawer-fg: var(--color-butter);
+    --drawer-close: var(--color-brick-red);
+    --drawer-hover: var(--color-brick-red);
+  }
+  .contact-drawer[data-contact-tone='butter'] {
+    --drawer-bg: var(--color-butter);
+    --drawer-fg: var(--color-black);
+  }
+  .contact-drawer[data-contact-tone='red'] {
+    --drawer-bg: var(--color-brick-red);
+    --drawer-close: var(--color-black);
+    --drawer-hover: var(--color-black);
+  }
+  /* The black rule between the drawer and the nav docked under it. */
+  .contact-drawer::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: var(--spacing-nav);
+    border-bottom: 1px solid var(--color-black);
+    pointer-events: none;
+  }
+  .contact-drawer {
+    height: 100vh;
+    height: 100dvh;
+    transform: translateY(-100%);
+  }
+  /* While open or animating, the drawer, header and page content all transition. */
+  html[data-contact] .contact-drawer,
+  html[data-contact] #site-header,
+  html[data-contact] body > main,
+  html[data-contact] body > footer {
+    transition: transform var(--contact-duration) var(--contact-ease);
+  }
+  /* The header keeps its colour fades (Header.astro's transition-colors). */
+  html[data-contact] #site-header {
+    transition:
+      transform var(--contact-duration) var(--contact-ease),
+      color 300ms ease-in-out,
+      background-color 300ms ease-in-out,
+      border-color 300ms ease-in-out;
+  }
+  html[data-contact='open'] .contact-drawer {
+    transform: translateY(0);
+  }
+  html[data-contact='open'] #site-header {
+    transform: translateY(calc(100vh - var(--spacing-nav)));
+    transform: translateY(calc(100dvh - var(--spacing-nav)));
+  }
+  html[data-contact='open'] body > main,
+  html[data-contact='open'] body > footer {
+    transform: translateY(100vh);
+    transform: translateY(100dvh);
+  }
+  html[data-contact='open'] {
+    overflow: hidden;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --contact-duration: 0ms;
+    }
+  }
+</style>
+
+<script>
+  import { withBase, withoutBase } from '../../lib/paths';
+
+  const root = document.documentElement;
+  const drawer = document.querySelector<HTMLElement>('[data-contact-drawer]');
+  const closeBtn = drawer?.querySelector<HTMLButtonElement>('[data-contact-close]');
+  const header = document.getElementById('site-header');
+  const triggers = () => document.querySelectorAll<HTMLElement>('[data-contact-open]');
+  const CONTACT_PATH = '/contact';
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const STATE_KEY = 'cozmContact';
+
+  let lastTrigger: HTMLElement | null = null;
+  let previousTitle = document.title;
+  let closeTimer: number | undefined;
+
+  const durationMs = () => (reducedMotion.matches ? 0 : 800);
+  /** The page behind the drawer: out of reach (and the tab order) while it's open. */
+  const setPageInert = (inert: boolean) => {
+    document.querySelectorAll<HTMLElement>('body > main, body > footer').forEach((el) => {
+      el.inert = inert;
+    });
+  };
+  const isOpen = () => root.dataset.contact === 'open';
+  /** The CTAs say whether the drawer is open (they toggle it). */
+  const setExpanded = (expanded: boolean) => {
+    triggers().forEach((el) => {
+      el.setAttribute('aria-controls', 'contact-drawer');
+      el.setAttribute('aria-expanded', String(expanded));
+    });
+  };
+  /** Match the nav: its tone once scrolled, black over the home hero (Header.astro). */
+  const matchNavTone = () => {
+    if (!drawer || !header) return;
+    const tone = header.hasAttribute('data-scrolled') ? (header.dataset.tone ?? 'butter') : 'black';
+    drawer.dataset.contactTone = tone;
+  };
+
+  const open = () => {
+    if (!drawer || isOpen()) return;
+    clearTimeout(closeTimer);
+    // Pick the colours before anything moves (not while closing: the tone is already set).
+    if (root.dataset.contact !== 'closing') matchNavTone();
+    // Turn the transitions on first, then move, so the first frame animates.
+    root.dataset.contact = 'ready';
+    void drawer.offsetHeight;
+    root.dataset.contact = 'open';
+    drawer.inert = false;
+    setPageInert(true);
+    setExpanded(true);
+    previousTitle = document.title;
+    document.title = 'Contact us — Cozm';
+    closeBtn?.focus({ preventScroll: true });
+  };
+
+  const close = () => {
+    if (!drawer || !isOpen()) return;
+    root.dataset.contact = 'closing';
+    drawer.inert = true;
+    setPageInert(false);
+    setExpanded(false);
+    document.title = previousTitle;
+    clearTimeout(closeTimer);
+    closeTimer = window.setTimeout(() => {
+      if (root.dataset.contact === 'closing') delete root.dataset.contact;
+    }, durationMs());
+    lastTrigger?.focus({ preventScroll: true });
+    lastTrigger = null;
+  };
+
+  // Arrived at /contact directly: already open (server-rendered); wire up the rest.
+  setExpanded(isOpen());
+  if (drawer && isOpen()) {
+    setPageInert(true);
+    previousTitle = drawer.dataset.pageTitle ?? previousTitle;
+  }
+
+  document.addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.button !== 0) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const trigger = (event.target as Element).closest<HTMLElement>('[data-contact-open]');
+    if (!trigger) return;
+    event.preventDefault();
+    // Open: the CTA closes it again.
+    if (isOpen()) return closeBtn?.click();
+    lastTrigger = trigger;
+    history.pushState({ [STATE_KEY]: true }, '', withBase(CONTACT_PATH));
+    open();
+  });
+
+  closeBtn?.addEventListener('click', () => {
+    if (history.state?.[STATE_KEY]) {
+      // Opened from this page: step back, and popstate closes the drawer.
+      history.back();
+    } else {
+      // Arrived at /contact directly: show the home page underneath.
+      history.replaceState(null, '', withBase('/'));
+      close();
+    }
+  });
+
+  window.addEventListener('popstate', () => {
+    const onContact = withoutBase(location.pathname) === CONTACT_PATH;
+    if (onContact) open();
+    else close();
+  });
+
+  // The mobile menu button (docked at the bottom with the nav) closes the drawer
+  // rather than opening the menu, which can't show while the header is moved.
+  // Capture phase: runs before Header.astro's own listener on the button.
+  document.addEventListener(
+    'click',
+    (event) => {
+      if (!isOpen() || !(event.target as Element).closest('[data-mobile-menu-toggle]')) return;
+      event.preventDefault();
+      event.stopPropagation();
+      closeBtn?.click();
+    },
+    true,
+  );
+
+  window.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && isOpen()) closeBtn?.click();
+  });
+</script>

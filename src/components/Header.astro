@@ -81,7 +81,9 @@ const here = withoutBase(Astro.url.pathname);
     <!-- Desktop CTA (on the 5-column side) -->
     <div class="hidden items-start justify-end lg:flex">
       <Button
-        data-contact-modal-open
+        href="/contact"
+        data-contact-open
+        data-no-transition
         variant="primary"
         size="sm"
         class="cursor-pointer transition-colors duration-300"
@@ -116,7 +118,9 @@ const here = withoutBase(Astro.url.pathname);
     </ul>
 
     <div class="pt-8">
-      <Button data-contact-modal-open variant="primary" size="lg" class="cursor-pointer">Contact us</Button>
+      <Button href="/contact" data-contact-open data-no-transition variant="primary" size="lg" class="cursor-pointer">
+        Contact us
+      </Button>
     </div>
   </nav>
 </header>
@@ -267,7 +271,7 @@ const here = withoutBase(Astro.url.pathname);
 
     toggle?.addEventListener('click', () => setMenuOpen(!menuOpen));
     menu
-      ?.querySelectorAll('a, [data-contact-modal-open]')
+      ?.querySelectorAll('a, [data-contact-open]')
       .forEach((el) => el.addEventListener('click', () => setMenuOpen(false)));
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && menuOpen) {

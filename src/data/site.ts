@@ -336,14 +336,10 @@ export const aboutIntro = {
 };
 
 /** Why COZM exists — shown beside the illustration. */
-export const manifesto: { body: (string | (string | { em: string } | { label: string; href: string })[])[] } = {
+export const manifesto: { body: (string | (string | { label: string; href: string })[])[] } = {
   body: [
     'Indian media has long underestimated its audience. From films to podcasts, the instinct has been to serve the lowest common denominator.',
-    [
-      'So the most curious and ambitious Indians, hungry to learn and to grow, spend their attention elsewhere. Their media diet is mostly Western, not about them, and not made by them. COZM’s ',
-      { em: 'raison d’être' },
-      ' is to change that.',
-    ],
+    'So the most curious and ambitious Indians, hungry to learn and to grow, spend their attention elsewhere. Their media diet is mostly Western, not about them, and not made by them. COZM’s raison d’être is to change that.',
     'It is also a sound business. India’s top 10% is about 140 million people, and they are its emerging consumer class. Get a piece of their mind and you get a piece of their wallet.',
     [
       'We do it two ways: ',
@@ -387,6 +383,8 @@ export const team = {
     x: 'https://x.com/ABiggerSpalash',
     linkedin: 'https://www.linkedin.com/in/palash-kulkarni-a6696525/',
     substack: 'https://substack.com/@palashk',
+    /** wa.me link for the Contact drawer (opens a chat prefilled with "Hi Palash"). */
+    whatsapp: 'https://wa.me/919004280148?text=Hi%20Palash',
   },
 };
 
