@@ -8,9 +8,12 @@
  * scrolls or changes state, this reads the colour actually painted at the top
  * and bottom edges of the screen (the header, the contact drawer, the hero,
  * whichever section is there) and sets:
- *   - theme-color      ← the top edge
- *   - <html> background ← the bottom edge (<body> paints its own butter over
- *     the page itself, so this only shows past the page's ends)
+ *   - theme-color and the <body> background ← the top edge (iOS 26 Safari's
+ *     status-bar tint doesn't follow theme-color or <html> alone)
+ *   - <html> background ← the bottom edge (shows past the page's ends and
+ *     under the floating toolbar)
+ * Every section paints its own background, so neither of these backgrounds
+ * shows on the page itself.
  */
 
 const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
@@ -35,6 +38,7 @@ const sync = () => {
   const top = colourAt(1);
   const bottom = colourAt(innerHeight - 1);
   if (top && meta && meta.content !== top) meta.content = top;
+  if (top && document.body.style.backgroundColor !== top) document.body.style.backgroundColor = top;
   if (bottom && root.style.backgroundColor !== bottom) root.style.backgroundColor = bottom;
 };
 const queue = () => {
