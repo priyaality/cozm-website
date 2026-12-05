@@ -215,10 +215,16 @@ const here = withoutBase(Astro.url.pathname);
   // A page can mark the hero's scroll position separately ([data-hero-area]), e.g.
   // when the hero itself is pinned and another section slides over it.
   const hero = document.querySelector('[data-hero-area]') ?? document.querySelector('[data-hero]');
+  // While the contact drawer is open (or animating), the page is pushed down a screen
+  // height (ContactDrawer.astro), which would bring the hero and other sections
+  // back under the header and change its look. Its colours hold until it's closed.
+  const contactOpen = () => document.documentElement.hasAttribute('data-contact');
 
   if (header && hero) {
     const observer = new IntersectionObserver(
-      ([entry]) => header.toggleAttribute('data-scrolled', !entry.isIntersecting),
+      ([entry]) => {
+        if (!contactOpen()) header.toggleAttribute('data-scrolled', !entry.isIntersecting);
+      },
       // Treat the hero as "gone" once its bottom edge passes under the header.
       { rootMargin: `-${header.offsetHeight}px 0px 0px 0px` },
     );
@@ -234,6 +240,7 @@ const here = withoutBase(Astro.url.pathname);
     let queued = false;
     const syncTone = () => {
       queued = false;
+      if (contactOpen()) return;
       const y = header.offsetHeight;
       let tone = 'butter';
       for (const el of toned) {
@@ -250,6 +257,13 @@ const here = withoutBase(Astro.url.pathname);
     addEventListener('scroll', queue, { passive: true });
     addEventListener('resize', queue);
     syncTone();
+
+    // Contact drawer closed: catch up on anything held while it was open.
+    new MutationObserver(() => {
+      if (contactOpen()) return;
+      if (hero) header.toggleAttribute('data-scrolled', hero.getBoundingClientRect().bottom <= header.offsetHeight);
+      syncTone();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-contact'] });
 
     // Mobile menu drawer
     const toggle = header.querySelector<HTMLButtonElement>('[data-mobile-menu-toggle]');
