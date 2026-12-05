@@ -82,6 +82,9 @@ const icon = 'fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejo
   .player-spinner {
     animation: player-spin 0.9s linear infinite;
   }
+  [data-player-chrome][data-hidden] .player-spinner {
+    animation: none;
+  }
   @keyframes player-spin {
     to {
       transform: rotate(360deg);

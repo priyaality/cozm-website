@@ -24,7 +24,7 @@
  * Started after the other page scripts have run (DOMContentLoaded), so its
  * wheel listener comes after theirs and sees their preventDefault.
  */
-import Lenis from 'lenis';
+import type Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 
 const FADE_IN_MS = 220;
@@ -32,8 +32,11 @@ const FADE_OUT_MS = 320;
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Fade to black, jump to `top`, fade back. */
-const fadeTo = async (lenis: Lenis, top: number) => {
-  const jump = () => lenis.scrollTo(top, { immediate: true, force: true });
+const fadeTo = async (lenis: Lenis | undefined, top: number) => {
+  const jump = () => {
+    if (lenis) lenis.scrollTo(top, { immediate: true, force: true });
+    else window.scrollTo({ top, behavior: 'instant' });
+  };
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return jump();
   const veil = document.createElement('div');
   veil.ariaHidden = 'true';
@@ -51,19 +54,28 @@ const fadeTo = async (lenis: Lenis, top: number) => {
 };
 
 const start = () => {
-  const lenis = new Lenis({
-    lerp: 0.1,
-    autoRaf: true,
-    autoToggle: true,
-    virtualScroll: ({ event }) => {
-      if (!event.defaultPrevented) return true;
-      halt();
-      return false;
-    },
-  });
+  let lenis: Lenis | undefined;
+
+  // Touch scrolling stays native (phones and tablets); only load Lenis and its
+  // 60fps autoRaf loop on fine-pointer devices when motion isn't reduced.
+  if (window.matchMedia('(pointer: fine)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    void import('lenis').then(({ default: LenisCtor }) => {
+      lenis = new LenisCtor({
+        lerp: 0.1,
+        autoRaf: true,
+        autoToggle: true,
+        virtualScroll: ({ event }) => {
+          if (!event.defaultPrevented) return true;
+          halt();
+          return false;
+        },
+      });
+    });
+  }
+
   /** Stop any easing where the page is now. */
   const halt = () => {
-    if (lenis.isScrolling === 'smooth') lenis.scrollTo(window.scrollY, { immediate: true, force: true });
+    if (lenis?.isScrolling === 'smooth') lenis.scrollTo(window.scrollY, { immediate: true, force: true });
   };
   window.addEventListener('pointerdown', halt, { passive: true });
 

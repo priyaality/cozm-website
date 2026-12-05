@@ -129,18 +129,18 @@ const first = items[0].video!;
         {item.video && (
           <video
             class="absolute inset-0 -z-30 size-full object-cover"
-            src={item.video.sources ? undefined : withStart(item.video)}
+            data-lazy-video
+            data-src={item.video.sources ? undefined : withStart(item.video)}
             poster={item.video.poster}
-            autoplay
             muted
             loop
             playsinline
-            preload="metadata"
+            preload="none"
             disablepictureinpicture
             aria-hidden="true"
           >
             {item.video.sources?.map((source) => (
-              <source src={withStart({ ...item.video!, src: source.src })} type={source.type} />
+              <source data-src={withStart({ ...item.video!, src: source.src })} type={source.type} />
             ))}
           </video>
         )}
@@ -195,6 +195,9 @@ const first = items[0].video!;
 <script>
   import { initProjectTabs } from '../../scripts/project-tabs';
   import { videoSwitcher } from '../../scripts/video-switch';
+  import { initLazyVideos } from '../../scripts/lazy-video';
+
+  initLazyVideos();
 
   document.querySelectorAll<HTMLElement>('[data-originals]').forEach((root) => {
     const video = root.querySelector<HTMLVideoElement>('[data-originals-video]');

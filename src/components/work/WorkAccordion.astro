@@ -85,18 +85,18 @@ const groupFacts = (facts: WorkProject['facts']) => {
           <div class="relative order-first aspect-video w-full shrink-0 overflow-hidden bg-black lg:order-none lg:aspect-auto lg:h-full lg:flex-1">
             <video
               class="absolute inset-0 size-full object-cover"
-              src={video.sources ? undefined : withStart(video)}
+              data-lazy-video
+              data-src={video.sources ? undefined : withStart(video)}
               poster={video.poster}
-              autoplay
               muted
               loop
               playsinline
-              preload="metadata"
+              preload="none"
               disablepictureinpicture
               aria-hidden="true"
             >
               {video.sources?.map((source) => (
-                <source src={withStart({ ...video, src: source.src })} type={source.type} />
+                <source data-src={withStart({ ...video, src: source.src })} type={source.type} />
               ))}
             </video>
           </div>
@@ -119,4 +119,9 @@ const groupFacts = (facts: WorkProject['facts']) => {
     if (idx <= 0) return;
     for (let i = 0; i < idx; i++) list.appendChild(items[i]);
   })();
+</script>
+
+<script>
+  import { initLazyVideos } from '../../scripts/lazy-video';
+  initLazyVideos();
 </script>

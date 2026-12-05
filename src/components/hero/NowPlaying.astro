@@ -73,28 +73,25 @@ const wavePath = Array.from({ length: STEPS + 1 }, (_, i) => {
       aria-valuenow="0"
       class="relative flex h-6 cursor-pointer touch-none items-center select-none"
     >
-      <div class="relative h-5 w-full">
+      <div data-seek-track class="relative h-5 w-full">
         <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" class="block size-full" aria-hidden="true">
-          <defs>
-            <clipPath id="now-playing-wave-clip">
-              <rect data-seek-clip x="0" y="0" width={PAD} height={H}></rect>
-            </clipPath>
-          </defs>
           <path d={wavePath} fill="none" stroke="rgb(10 5 1 / 0.45)" stroke-width="1.6" stroke-linecap="round"></path>
-          <path
-            d={wavePath}
-            fill="none"
-            stroke="#0A0501"
-            stroke-width="1.6"
-            stroke-linecap="round"
-            clip-path="url(#now-playing-wave-clip)"
-          ></path>
+        </svg>
+        <svg
+          data-seek-clip
+          viewBox={`0 0 ${W} ${H}`}
+          preserveAspectRatio="none"
+          class="pointer-events-none absolute inset-0 block size-full"
+          style={`clip-path:inset(0 ${((1 - PAD / W) * 100).toFixed(2)}% 0 0)`}
+          aria-hidden="true"
+        >
+          <path d={wavePath} fill="none" stroke="#0A0501" stroke-width="1.6" stroke-linecap="round"></path>
         </svg>
         <span
           data-seek-dot
           aria-hidden="true"
-          class="pointer-events-none absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-black"
-          style={`left:${(PAD / W) * 100}%;top:${(CY / H) * 100}%`}></span>
+          class="pointer-events-none absolute top-0 left-0 size-2.5 rounded-full bg-black will-change-transform"
+          style="transform:translate3d(0, 10px, 0) translate(-50%, -50%)"></span>
       </div>
     </div>
 

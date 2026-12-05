@@ -3,6 +3,7 @@
  * ClientLogo — one client logo in its Figma-sized box (see src/data/logos.ts),
  * scaled by the `--logo-scale` CSS variable (default 1).
  */
+import { Image } from 'astro:assets';
 import type { ClientLogo } from '../../data/logos';
 
 interface Props {
@@ -13,6 +14,11 @@ interface Props {
 }
 
 const { logo, alt = logo.name, class: className } = Astro.props;
+const cropStyle =
+  logo.crop && `width: ${logo.crop.w}%; height: ${logo.crop.h}%; left: ${logo.crop.left}%; top: ${logo.crop.top}%`;
+const imgClass = ['block max-w-none', logo.crop ? 'absolute' : 'size-full'];
+const isRaster = logo.src.format !== 'svg';
+const targetWidth = Math.min(Math.ceil(logo.width * (logo.crop ? logo.crop.w / 100 : 1) * 2), logo.src.width);
 ---
 
 <span
@@ -22,17 +28,32 @@ const { logo, alt = logo.name, class: className } = Astro.props;
     .join('; ') || undefined}
 >
   <span class="client-logo relative block overflow-hidden" style={`--w: ${logo.width}px; --h: ${logo.height}px`}>
-    <img
-      src={logo.src.src}
-      width={logo.src.width}
-      height={logo.src.height}
-      alt={alt}
-      style={logo.crop &&
-        `width: ${logo.crop.w}%; height: ${logo.crop.h}%; left: ${logo.crop.left}%; top: ${logo.crop.top}%`}
-      class:list={['block max-w-none', logo.crop ? 'absolute' : 'size-full']}
-      loading="lazy"
-      decoding="async"
-    />
+    {
+      isRaster ? (
+        <Image
+          src={logo.src}
+          width={targetWidth}
+          format="webp"
+          quality={85}
+          alt={alt}
+          style={cropStyle}
+          class:list={imgClass}
+          loading="lazy"
+          decoding="async"
+        />
+      ) : (
+        <img
+          src={logo.src.src}
+          width={logo.src.width}
+          height={logo.src.height}
+          alt={alt}
+          style={cropStyle}
+          class:list={imgClass}
+          loading="lazy"
+          decoding="async"
+        />
+      )
+    }
   </span>
 </span>
 

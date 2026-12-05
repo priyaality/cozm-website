@@ -14,6 +14,7 @@
  * prev/next navigation, play/pause, a functional wavy seek bar, and a title
  * link that opens /work with that project's accordion expanded.
  */
+import { Image } from 'astro:assets';
 import PlayerCard from './PlayerCard.astro';
 import NowPlaying from './NowPlaying.astro';
 import Button from '../ui/Button.astro';
@@ -46,13 +47,26 @@ const second = playlist[1] ?? first;
       <video
         data-hero-video
         src={first.src}
-        poster={heroThumb.src}
         class="absolute inset-0 size-full object-cover"
         muted
         playsinline
-        preload="metadata"
+        preload="none"
         disablepictureinpicture
         aria-hidden="true"></video>
+      <Image
+        data-hero-poster
+        src={heroThumb}
+        alt=""
+        aria-hidden="true"
+        widths={[480, 640, 828, 1280]}
+        sizes="min(376px, calc(100vw - 4.5rem))"
+        format="webp"
+        quality={80}
+        loading="eager"
+        decoding="sync"
+        fetchpriority="high"
+        class="pointer-events-none absolute inset-0 size-full object-cover"
+      />
     </PlayerCard>
   </div>
 
@@ -165,6 +179,7 @@ const second = playlist[1] ?? first;
     const nowPlaying = hero.querySelector<HTMLElement>('[data-now-playing]');
     const nowPlayingWrap = nowPlaying?.closest<HTMLElement>('.hero-reveal');
     const video = hero.querySelector<HTMLVideoElement>('[data-hero-video]');
+    const poster = hero.querySelector<HTMLImageElement>('[data-hero-poster]');
     const fade = hero.querySelector<HTMLElement>('[data-hero-fade]');
     const durationLabel = hero.querySelector('[data-player-duration]');
     const toggle = hero.querySelector<HTMLButtonElement>('[data-now-playing-toggle]');
@@ -175,7 +190,8 @@ const second = playlist[1] ?? first;
     const titleEl = hero.querySelector<HTMLElement>('[data-now-playing-title]');
     const subtitleEl = hero.querySelector<HTMLElement>('[data-now-playing-subtitle]');
     const seekBar = hero.querySelector<HTMLElement>('[data-now-playing-seek]');
-    const seekClip = hero.querySelector<SVGRectElement>('[data-seek-clip]');
+    const seekTrack = hero.querySelector<HTMLElement>('[data-seek-track]');
+    const seekClip = hero.querySelector<SVGSVGElement>('[data-seek-clip]');
     const seekDot = hero.querySelector<HTMLElement>('[data-seek-dot]');
 
     // Markup out of sync with this script: never leave the page hidden or locked.
@@ -288,17 +304,42 @@ const second = playlist[1] ?? first;
     /* ---------- Seek bar ---------- */
     let seeking = false;
     let rafId = 0;
+    let trackW = seekTrack?.clientWidth || WAVE_W;
+    let trackH = seekTrack?.clientHeight || WAVE_H;
+    let lastSeekX = -1;
+    let lastAriaPct = -1;
 
-    const setSeekVisual = (progress: number) => {
+    if (seekTrack) {
+      new ResizeObserver(([entry]) => {
+        const { width, height } = entry.contentRect;
+        if (width > 0 && height > 0) {
+          trackW = width;
+          trackH = height;
+          lastSeekX = -1;
+          syncSeek();
+        }
+      }).observe(seekTrack);
+    }
+
+    const setSeekVisual = (progress: number, force = false) => {
       const p = Math.min(1, Math.max(0, progress));
       const x = WAVE_PAD + p * (WAVE_W - 2 * WAVE_PAD);
+      if (!force && Math.abs(x - lastSeekX) < 0.35) return;
+      lastSeekX = x;
       const y = WAVE_CY - WAVE_AMP * Math.sin(p * WAVE_CYCLES * Math.PI * 2);
-      seekClip?.setAttribute('width', x.toFixed(2));
-      if (seekDot) {
-        seekDot.style.left = `${(x / WAVE_W) * 100}%`;
-        seekDot.style.top = `${(y / WAVE_H) * 100}%`;
+      if (seekClip) {
+        seekClip.style.clipPath = `inset(0 ${((1 - x / WAVE_W) * 100).toFixed(2)}% 0 0)`;
       }
-      seekBar?.setAttribute('aria-valuenow', String(Math.round(p * 100)));
+      if (seekDot) {
+        const px = ((x / WAVE_W) * trackW).toFixed(2);
+        const py = ((y / WAVE_H) * trackH).toFixed(2);
+        seekDot.style.transform = `translate3d(${px}px, ${py}px, 0) translate(-50%, -50%)`;
+      }
+      const pct = Math.round(p * 100);
+      if (pct !== lastAriaPct) {
+        lastAriaPct = pct;
+        seekBar?.setAttribute('aria-valuenow', String(pct));
+      }
     };
 
     const syncSeek = () => {
@@ -337,7 +378,7 @@ const second = playlist[1] ?? first;
 
     const seekTo = (progress: number) => {
       const p = Math.min(1, Math.max(0, progress));
-      setSeekVisual(p);
+      setSeekVisual(p, true);
       if (video && Number.isFinite(video.duration) && video.duration > 0) {
         video.currentTime = p * video.duration;
       }
@@ -399,7 +440,8 @@ const second = playlist[1] ?? first;
       if (alsoPlayingLink && nextItem) alsoPlayingLink.href = nextItem.workHref;
       if (titleEl) titleEl.textContent = item.title;
       if (subtitleEl) subtitleEl.textContent = item.subtitle;
-      setSeekVisual(0);
+      setSeekVisual(0, true);
+      userPaused = false;
       if (show) void show(currentIndex);
       else {
         video.src = item.src;
@@ -436,13 +478,19 @@ const second = playlist[1] ?? first;
       return tween(el, from, { opacity: '1', transform: 'none' }, ms, EASE_OUT);
     };
 
+    const hideChrome = () => {
+      chrome.style.opacity = '0';
+      chrome.style.visibility = 'hidden';
+      chrome.toggleAttribute('data-hidden', true);
+    };
+
     /** Jump to the end state: expanded, playing, everything visible, scrolling unlocked. */
     const showAll = () => {
       running.forEach((animation) => animation.cancel());
       expanded = true;
       applyCover();
       card.style.opacity = '1';
-      chrome.style.opacity = '0';
+      hideChrome();
       if (fade) fade.style.opacity = '';
       [nowPlayingWrap, cue].forEach((el) => {
         el.style.visibility = 'visible';
@@ -476,7 +524,9 @@ const second = playlist[1] ?? first;
       // 2. Expand: scale the card about the thumbnail until it covers the viewport.
       const t = coverTransform();
       card.style.transformOrigin = t.origin;
-      void tween(chrome, { opacity: '1' }, { opacity: '0' }, 400, EASE_OUT_PLAIN).catch(() => {});
+      void tween(chrome, { opacity: '1' }, { opacity: '0' }, 400, EASE_OUT_PLAIN)
+        .then(hideChrome)
+        .catch(() => {});
       const rest = { transform: 'translateX(0px) translateY(0px) scale(1)' };
       await tween(card, rest, { transform: t.transform }, 1200, EASE_IN_OUT);
       expanded = true;
@@ -507,18 +557,37 @@ const second = playlist[1] ?? first;
       unlock();
     };
 
+    let userPaused = false;
     toggle?.addEventListener('click', () => {
       if (!video) return;
-      if (video.paused) video.play().catch(() => {});
-      else video.pause();
+      if (video.paused) {
+        userPaused = false;
+        video.play().catch(() => {});
+      } else {
+        userPaused = true;
+        video.pause();
+      }
     });
-    video?.addEventListener('playing', () => video.removeAttribute('poster'), { once: true });
+    video?.addEventListener('playing', () => poster?.remove(), { once: true });
     video?.addEventListener('play', syncToggle);
     video?.addEventListener('pause', syncToggle);
     video?.addEventListener('timeupdate', syncSeek);
     video?.addEventListener('loadedmetadata', syncSeek);
     syncToggle();
     syncSeek();
+
+    // Pause the hero video and seek rAF loop when scrolled completely beneath the intro curtain.
+    const heroArea = document.querySelector('[data-hero-area]') ?? hero;
+    if (video) {
+      new IntersectionObserver(([entry]) => {
+        if (!expanded) return;
+        if (entry.isIntersecting) {
+          if (!userPaused && video.paused) play();
+        } else if (!video.paused) {
+          video.pause();
+        }
+      }).observe(heroArea);
+    }
 
     cue.addEventListener('click', (event) => {
       const target = document.getElementById(cue.hash.slice(1));

@@ -11,9 +11,11 @@ const base = process.env.BASE_PATH || '/';
 export default defineConfig({
   site,
   base,
-  // build.inlineStylesheets stays at its default ('auto' → external): the one shared stylesheet is
-  // ~52KB (~10KB gzipped). Inlining it would double every page's HTML and push the home page past
-  // the first TCP round trip anyway, while an external file is cached across all five pages.
+  // Inline the ~10KB gzipped CSS directly into each HTML page to eliminate the
+  // render-blocking stylesheet round trip on first paint (FCP/LCP).
+  build: {
+    inlineStylesheets: 'always',
+  },
   integrations: [
     sitemap({
       filter: (page) => !/\/404\/?$/.test(new URL(page).pathname),
