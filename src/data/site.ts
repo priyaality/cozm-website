@@ -37,7 +37,7 @@ export const homeStatement: StatementPart[][] = [
   [
     'Our ',
     { label: 'teams', href: '/about/' },
-    ' are highly qualified creatives with backgrounds in business and technology. We understand content, and we understand business.',
+    ' are highly qualified creatives with backgrounds in business and technology.',
   ],
 ];
 
