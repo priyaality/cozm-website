@@ -9,9 +9,8 @@ import { withBase } from '../lib/paths';
 import type { ClientLogoKey } from './logos';
 
 /**
- * Where every "Talk to us" / "Start a conversation" button goes (header,
- * home intro, approach intro, footer). Set to undefined to make them dummy
- * buttons that do nothing.
+ * The contact email: the /contact drawer's email row and the site's JSON-LD.
+ * (The "Contact us" / "Start a conversation" buttons open the drawer.)
  */
 export const contactHref: string | undefined = 'mailto:palash@cozm.in';
 

@@ -10,7 +10,6 @@ import Logo from './ui/Logo.astro';
 import NavLinks from './ui/NavLinks.astro';
 import Button from './ui/Button.astro';
 import filmStrip from '../assets/images/footer-film.png';
-import { contactHref } from '../data/site';
 
 interface Props {
   /** The closing call to action; each page can tailor it. */
@@ -66,7 +65,10 @@ const { heading = defaults.heading, lead, accent, rule = 'black' } = Astro.props
         {heading}
         {accent && <span class="text-brick-red"> {accent}</span>}
       </h2>
-      <Button href={contactHref} variant="primary">Start a conversation</Button>
+      <!-- Opens the /contact drawer, like the header's "Contact us" (ContactDrawer.astro). -->
+      <Button href="/contact" data-contact-open data-no-transition variant="primary" class="cursor-pointer">
+        Start a conversation
+      </Button>
     </div>
   </div>
 </footer>

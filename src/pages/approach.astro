@@ -8,7 +8,7 @@ import DayNinetyOne from '../components/approach/DayNinetyOne.astro';
 import AgencyComparison from '../components/approach/AgencyComparison.astro';
 import FeaturedWork from '../components/FeaturedWork.astro';
 import Footer from '../components/Footer.astro';
-import { approachSteps, contactHref, dayNinetyOne } from '../data/site';
+import { approachSteps, dayNinetyOne } from '../data/site';
 import { withBase } from '../lib/paths';
 
 const site = Astro.site ?? new URL(Astro.url.origin);
@@ -56,7 +56,10 @@ const approachSchema: Record<string, unknown>[] = [
       </h1>
       <div class="grid-split items-center gap-y-6">
         <p class="text-body">Our number one deliverable is to make ourselves redundant in 90 days.</p>
-        <Button href={contactHref} variant="primary">Start a conversation</Button>
+        <!-- Opens the /contact drawer, like the header's "Contact us" (ContactDrawer.astro). -->
+        <Button href="/contact" data-contact-open data-no-transition variant="primary" class="cursor-pointer">
+          Start a conversation
+        </Button>
       </div>
     </Section>
 
