@@ -8,6 +8,7 @@
 import { Image } from 'astro:assets';
 import { team } from '../../data/site';
 import { withBase } from '../../lib/paths';
+import { splitLeadingPunctuation } from '../../lib/punctuation';
 import photo from '../../assets/about/palash.png';
 import xIcon from '../../assets/icons/x.svg';
 import linkedinIcon from '../../assets/icons/linkedin.svg';
@@ -34,9 +35,17 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
             <p>
               {typeof paragraph === 'string'
                 ? paragraph
-                : paragraph.map((part) =>
+                : paragraph.map((part, i) =>
                     typeof part === 'string' ? (
-                      part
+                      // Punctuation right after a link takes the link's colour.
+                      i > 0 ? (
+                        <>
+                          <span class="text-black">{splitLeadingPunctuation(part)[0]}</span>
+                          {splitLeadingPunctuation(part)[1]}
+                        </>
+                      ) : (
+                        part
+                      )
                     ) : (
                       <a
                         href={withBase(part.href)}

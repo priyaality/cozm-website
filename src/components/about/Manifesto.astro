@@ -20,6 +20,7 @@
 import { Image } from 'astro:assets';
 import { manifesto } from '../../data/site';
 import { withBase } from '../../lib/paths';
+import { splitLeadingPunctuation } from '../../lib/punctuation';
 import photo1 from '../../assets/about/manifesto/image-1.png';
 import photo2 from '../../assets/about/manifesto/image-2.png';
 import photo3 from '../../assets/about/manifesto/image-3.png';
@@ -149,9 +150,17 @@ const leadIn = (strip: Strip) => {
         <p class="text-lead">
           {typeof paragraph === 'string'
             ? paragraph
-            : paragraph.map((part) =>
+            : paragraph.map((part, i) =>
                 typeof part === 'string' ? (
-                  part
+                  // Punctuation right after a link takes the link's colour.
+                  i > 0 ? (
+                    <>
+                      <span class="text-black">{splitLeadingPunctuation(part)[0]}</span>
+                      {splitLeadingPunctuation(part)[1]}
+                    </>
+                  ) : (
+                    part
+                  )
                 ) : (
                   <a
                     href={withBase(part.href)}
