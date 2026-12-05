@@ -7,9 +7,11 @@
     // Serve dist/404.html with a 404 status for unmatched paths (the default is an empty 404).
     "not_found_handling": "404-page",
   },
-  "workers_dev": false,
-  "routes": [
-    { "pattern": "cozm.in", "custom_domain": true },
-    { "pattern": "www.cozm.in", "custom_domain": true },
-  ],
+  // Temporarily serve on *.workers.dev until cozm.in is Active in Cloudflare.
+  // At cutover: set workers_dev to false and uncomment routes below (after removing old Wix A/www records).
+  "workers_dev": true,
+  // "routes": [
+  //   { "pattern": "cozm.in", "custom_domain": true },
+  //   { "pattern": "www.cozm.in", "custom_domain": true },
+  // ],
 }
