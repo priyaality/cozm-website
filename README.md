@@ -17,8 +17,10 @@ bun run build    # static site in dist/
 ## Deploy
 
 - **Production:** Cloudflare Workers static assets at https://cozm.in (`wrangler.jsonc`, `public/_headers`),
-  auto-deployed via Cloudflare Workers Builds on every push to `main` (`bun run build` → `bun run cf:deploy`).
-  The default build targets `https://cozm.in` at `/` (overridable via `SITE_URL` / `BASE_PATH`).
+  auto-deployed via `.github/workflows/deploy-cloudflare.yml` on every push to `main` (`bun run build` →
+  `bun run cf:deploy`). Requires `CLOUDFLARE_API_TOKEN` (Cloudflare Account API Token) and
+  `CLOUDFLARE_ACCOUNT_ID` in GitHub Repository secrets. The default build targets `https://cozm.in` at `/`
+  (overridable via `SITE_URL` / `BASE_PATH`).
 
 Internal links go through `withBase()` (`src/lib/paths.ts`) so sub-path previews work if `BASE_PATH` is set.
 `ci.yml` runs check, lint, format:check and build on PRs and pushes to `main`.

@@ -1,0 +1,74 @@
+# Builds the site for https://cozm.in and deploys static assets to Cloudflare
+# Workers via wrangler.jsonc on every push to main.
+#
+# Required GitHub Repository secrets (use a Cloudflare Account API Token inside
+# the COZM account, not a personal User token, so deploys keep working after
+# Cloudflare and GitHub handoff):
+#   - CLOUDFLARE_API_TOKEN  (Account -> Workers Scripts: Edit, Account Settings: Read;
+#                            Zone -> Zone: Read, Workers Routes: Edit, DNS: Edit)
+#   - CLOUDFLARE_ACCOUNT_ID
+name: Deploy to Cloudflare
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://cozm.in
+    steps:
+      - name: Check Cloudflare credentials
+        id: creds
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "::error::Missing CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID repository secrets."
+            exit 1
+          else
+            echo "::notice::Skipping Cloudflare deploy — CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets are not configured yet."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v5
+        if: steps.creds.outputs.ready == 'true'
+
+      - uses: oven-sh/setup-bun@v2
+        if: steps.creds.outputs.ready == 'true'
+        with:
+          bun-version-file: package.json
+
+      # Astro's CLI runs on Node (its shebang), and Astro 7 needs Node >= 22.23.4.
+      - uses: actions/setup-node@v5
+        if: steps.creds.outputs.ready == 'true'
+        with:
+          node-version: 24
+
+      - name: Install dependencies
+        if: steps.creds.outputs.ready == 'true'
+        run: bun install --frozen-lockfile
+
+      - name: Build for https://cozm.in
+        if: steps.creds.outputs.ready == 'true'
+        run: bun run build
+
+      - name: Deploy to Cloudflare Workers
+        if: steps.creds.outputs.ready == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: bun run cf:deploy
