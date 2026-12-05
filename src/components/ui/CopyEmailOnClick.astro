@@ -14,7 +14,7 @@
   data-copy-toast
   role="status"
   aria-live="polite"
-  class="pointer-events-none fixed bottom-6 left-1/2 z-[70] -translate-x-1/2 translate-y-2 border border-black bg-butter px-5 py-3 text-small whitespace-nowrap text-black opacity-0 transition duration-300 data-shown:translate-y-0 data-shown:opacity-100"
+  class="pointer-events-none fixed bottom-6 left-1/2 z-[70] -translate-x-1/2 translate-y-2 border border-black bg-butter px-5 py-3 text-small whitespace-nowrap text-black invisible opacity-0 transition-[opacity,translate,visibility] duration-300 data-shown:visible data-shown:translate-y-0 data-shown:opacity-100"
 >
 </div>
 
@@ -24,8 +24,10 @@
 
   const show = (message: string) => {
     if (!toast) return;
-    toast.textContent = message;
+    // Shown first, then the message: it's hidden outright when idle, and screen
+    // readers skip text that changes while hidden.
     toast.setAttribute('data-shown', '');
+    requestAnimationFrame(() => (toast.textContent = message));
     clearTimeout(hideTimer);
     hideTimer = window.setTimeout(() => toast.removeAttribute('data-shown'), 2500);
   };

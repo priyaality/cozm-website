@@ -59,7 +59,12 @@ const panels = 8;
     background-color: var(--color-butter);
     transform: translateY(100%);
   }
-  /* While it's on screen it also blocks clicks. */
+  /* Out of use, it's hidden outright, not just moved off screen: iOS 26 Safari
+     tints its status bar from fixed elements at the top edge, invisible or not.
+     While it's on screen it also blocks clicks. */
+  html:not([data-curtain]) .page-curtain {
+    visibility: hidden;
+  }
   html[data-curtain] .page-curtain {
     pointer-events: auto;
   }

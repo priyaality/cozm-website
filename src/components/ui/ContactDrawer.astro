@@ -189,6 +189,11 @@ const maskStyle = (src: string) => `mask: url(${src}) center / contain no-repeat
     height: 100dvh;
     transform: translateY(-100%);
   }
+  /* Closed, it's hidden outright, not just parked above the screen: iOS 26 Safari
+     tints its status bar from fixed elements at the top edge, visible or not. */
+  html:not([data-contact]) .contact-drawer {
+    visibility: hidden;
+  }
   /* While open or animating, the drawer, header and page content all transition. */
   html[data-contact] .contact-drawer,
   html[data-contact] #site-header,
