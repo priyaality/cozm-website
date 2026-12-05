@@ -27,10 +27,19 @@ export const navLinks = [
  * Home intro statement (Figma 428:6931): lit with a moving edge as the page
  * scrolls. The first paragraph is the page's h1.
  */
-export const homeStatement = [
-  'COZM is a media studio that builds content IPs for companies and creators.',
-  'We have produced Podcasts, documentary series, video essays and other long-form properties for D2C brands, Fintechs, SaaS cos., family offices and legacy creators.',
-  'Our teams are highly qualified creatives with backgrounds in business and technology. We understand content, and we understand business.',
+export type StatementPart = string | { label: string; href: string };
+export const homeStatement: StatementPart[][] = [
+  [
+    'COZM builds content IPs for companies and creators. Our approach is ',
+    { label: 'unique', href: '/approach/' },
+    '.',
+  ],
+  ['We produce podcasts, documentaries, video essays and other long-form ', { label: 'content', href: '/work/' }, '.'],
+  [
+    'Our ',
+    { label: 'teams', href: '/about/' },
+    ' are highly qualified creatives with backgrounds in business and technology. We understand content, and we understand business.',
+  ],
 ];
 
 /** URL slug for a work project (used to deep-link into /work?project=<slug>). */

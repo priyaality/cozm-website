@@ -20,9 +20,18 @@
  * AI crawlers, no-JS and reduced motion). On the client, when motion is
  * enabled, each paragraph is split into visual letter spans (aria-hidden)
  * paired with an sr-only copy for screen readers.
+ *
+ * A paragraph can include links ({ label, href }), styled like links elsewhere
+ * (black, underlined on hover). They stay real links when split (the letters go
+ * inside them), and light up black rather than butter, as does punctuation
+ * right after them.
  */
+import type { StatementPart } from '../data/site';
+import { withBase } from '../lib/paths';
+import { splitLeadingPunctuation } from '../lib/punctuation';
+
 interface Props {
-  paragraphs: string[];
+  paragraphs: (string | StatementPart[])[];
   id?: string;
 }
 
@@ -39,7 +48,36 @@ const { paragraphs, id } = Astro.props;
     {
       paragraphs.map((paragraph, i) => {
         const Tag = i === 0 ? 'h1' : 'p';
-        return <Tag data-reveal-paragraph>{paragraph}</Tag>;
+        const parts = typeof paragraph === 'string' ? [paragraph] : paragraph;
+        return (
+          <Tag data-reveal-paragraph>
+            {parts.map((part, j) => {
+              if (typeof part !== 'string') {
+                return (
+                  <a
+                    href={withBase(part.href)}
+                    class="word-reveal__link underline-offset-4 hover:underline focus-visible:underline"
+                  >
+                    {part.label}
+                  </a>
+                );
+              }
+              // Punctuation right after a link takes the link's colour.
+              const [punctuation, rest] =
+                j > 0 && typeof parts[j - 1] !== 'string' ? splitLeadingPunctuation(part) : ['', part];
+              return (
+                <>
+                  {punctuation && (
+                    <span class="word-reveal__link" data-after-link>
+                      {punctuation}
+                    </span>
+                  )}
+                  {rest}
+                </>
+              );
+            })}
+          </Tag>
+        );
       })
     }
   </div>
@@ -54,8 +92,16 @@ const { paragraphs, id } = Astro.props;
     line-height: 1.1;
     letter-spacing: -0.03em;
   }
-  /* Lit is butter (the section's text colour); while the reveal runs, letters
-     not yet lit are black at 60%. :global() matches spans hydrated in JS. */
+  /* Lit is butter (the section's text colour), or black in a link and the
+     punctuation after it (links' colour site-wide); while the reveal runs,
+     letters not yet lit are black at 60%. :global() matches spans hydrated in JS. */
+  .word-reveal {
+    --reveal-lit: var(--color-butter);
+  }
+  .word-reveal :global(.word-reveal__link) {
+    --reveal-lit: var(--color-black);
+    color: var(--color-black);
+  }
   .word-reveal[data-active] :global(.word-reveal__letter:not([data-lit])) {
     color: var(--color-black-60);
   }
@@ -69,7 +115,7 @@ const { paragraphs, id } = Astro.props;
     padding-inline: var(--bleed);
     background: linear-gradient(
       to right,
-      var(--color-butter) calc(var(--bleed) + var(--edge) * (100% - 2 * var(--bleed))),
+      var(--reveal-lit) calc(var(--bleed) + var(--edge) * (100% - 2 * var(--bleed))),
       var(--color-black-60) 0
     );
     background-clip: text;
@@ -95,33 +141,83 @@ const { paragraphs, id } = Astro.props;
     let litCount = 0;
     let edge: HTMLElement | undefined;
 
-    /** Split plain SSR paragraphs into sr-only text + letter spans once motion is active. */
+    /** Letter spans for `text`, collected in reading order, under an aria-hidden wrapper. */
+    const lettersFor = (text: string) => {
+      const visual = document.createElement('span');
+      visual.setAttribute('aria-hidden', 'true');
+      for (const ch of text) {
+        const letterSpan = document.createElement('span');
+        letterSpan.className = 'word-reveal__letter';
+        letterSpan.textContent = ch;
+        visual.append(letterSpan);
+        letters.push(letterSpan);
+      }
+      return visual;
+    };
+    const srOnly = (text: string) => {
+      const sr = document.createElement('span');
+      sr.className = 'sr-only';
+      sr.textContent = text;
+      return sr;
+    };
+
+    /**
+     * Split the plain SSR paragraphs into letter spans (aria-hidden) with sr-only
+     * copies, once motion is active. Words (what mustn't break across lines) are
+     * kept together; a link and punctuation touching it count as one word. Links
+     * stay the same elements, with their letters inside.
+     */
     const ensureSplit = () => {
       if (count > 0) return;
       paragraphs.forEach((p, idx) => {
-        const raw = (p.textContent ?? '').trim();
-        const sr = document.createElement('span');
-        sr.className = 'sr-only';
-        sr.textContent = raw;
+        // The paragraph as runs: plain text, or an element (a link, or the
+        // punctuation after one) that's lettered in place.
+        type Run = { text: string; el?: HTMLElement };
+        const runs: Run[] = [...p.childNodes].flatMap((node): Run[] => {
+          if (node instanceof HTMLElement) return [{ text: node.textContent ?? '', el: node }];
+          return node.textContent ? [{ text: node.textContent }] : [];
+        });
 
-        const visual = document.createElement('span');
-        visual.setAttribute('aria-hidden', 'true');
-        const words = raw.split(/\s+/);
-        words.forEach((word, wIdx) => {
+        const words: (Text | HTMLElement)[][] = [];
+        let joinNext = false;
+        const add = (piece: Text | HTMLElement) => {
+          if (joinNext && words.length > 0) words[words.length - 1].push(piece);
+          else words.push([piece]);
+          joinNext = true;
+        };
+        runs.forEach((run, i) => {
+          if (run.el) {
+            const label = run.text;
+            run.el.replaceChildren(srOnly(label), lettersFor(label));
+            add(run.el);
+            return;
+          }
+          // Plain text: split at spaces, trimming the paragraph's own edges.
+          let text = run.text;
+          if (i === 0) text = text.trimStart();
+          if (i === runs.length - 1) text = text.trimEnd();
+          for (const chunk of text.split(/(\s+)/)) {
+            if (!chunk) continue;
+            if (/^\s+$/.test(chunk)) {
+              joinNext = false;
+              continue;
+            }
+            const piece = document.createElement('span');
+            piece.append(srOnly(chunk), lettersFor(chunk));
+            add(piece);
+          }
+        });
+
+        const rebuilt: (Node | string)[] = [];
+        words.forEach((word, w) => {
           const wordSpan = document.createElement('span');
           wordSpan.className = 'whitespace-nowrap';
-          for (const ch of word) {
-            const letterSpan = document.createElement('span');
-            letterSpan.className = 'word-reveal__letter';
-            letterSpan.textContent = ch;
-            wordSpan.append(letterSpan);
-            letters.push(letterSpan);
-          }
-          visual.append(wordSpan);
-          if (wIdx < words.length - 1) visual.append(' ');
+          wordSpan.append(...word);
+          rebuilt.push(wordSpan);
+          if (w < words.length - 1) rebuilt.push(' ');
         });
         if (idx === 0) firstCount = letters.length;
-        p.replaceChildren(sr, visual);
+        p.replaceChildren(...rebuilt);
       });
       count = letters.length;
       litCount = count;
