@@ -29,7 +29,8 @@
  * From the open mobile menu it runs in two steps instead: the drawer comes
  * down over the menu (above the header, which stays put), then, hidden behind
  * it, the menu closes and the page drops into place, and the nav rises 12px
- * and fades into its dock at the bottom (500ms). html[data-contact-overlay]
+ * and fades into its dock at the bottom (200ms); the black rule over
+ * it fades in with it. html[data-contact-overlay]
  * marks the steps: "cover" while the drawer comes down, "dock" for the frame
  * that parks the nav, hidden, just below its dock.
  *
@@ -149,7 +150,7 @@ const maskStyle = (src: string) => `mask: url(${src}) center / contain no-repeat
     --contact-duration: 800ms;
     --contact-ease: cubic-bezier(0.25, 1, 0.5, 1);
     /* The nav rising a little and fading into its dock after the drawer covers the mobile menu. */
-    --contact-dock-duration: 500ms;
+    --contact-dock-duration: 200ms;
   }
   /* Tones (see above). --drawer-close: the Close label; --drawer-hover: a row's hover fill. */
   .contact-drawer {
@@ -175,6 +176,13 @@ const maskStyle = (src: string) => `mask: url(${src}) center / contain no-repeat
     bottom: var(--spacing-nav);
     border-bottom: 1px solid var(--color-black);
     pointer-events: none;
+  }
+  /* Over the mobile menu there's no nav under the drawer yet: the rule comes with it. */
+  html[data-contact-overlay] .contact-drawer::after {
+    opacity: 0;
+  }
+  html[data-contact-docking] .contact-drawer::after {
+    transition: opacity var(--contact-dock-duration) ease-out;
   }
   .contact-drawer {
     height: 100vh;
@@ -257,7 +265,7 @@ const maskStyle = (src: string) => `mask: url(${src}) center / contain no-repeat
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const STATE_KEY = 'cozmContact';
   /** The nav rising and fading into its dock (--contact-dock-duration). */
-  const DOCK_MS = 500;
+  const DOCK_MS = 200;
 
   let lastTrigger: HTMLElement | null = null;
   let previousTitle = document.title;

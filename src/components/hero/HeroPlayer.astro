@@ -105,8 +105,10 @@ const second = playlist[1] ?? first;
     display: none;
   }
 
-  /* Site header: hidden during the intro, fades in with the "now playing" card. */
-  html.js body:has([data-hero-player]) #site-header {
+  /* Site header: hidden during the intro, fades in with the "now playing" card.
+     :where() keeps this at the header's own specificity, so the contact drawer's
+     transitions (ContactDrawer.astro) still win while it opens and closes. */
+  :where(html.js body:has([data-hero-player])) #site-header {
     transition-property: color, background-color, border-color, opacity, visibility;
     transition-duration: 300ms, 300ms, 300ms, 600ms, 600ms;
   }
