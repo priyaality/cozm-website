@@ -33,10 +33,7 @@
 
   /* ---------- Font families ---------- */
   /* Faces are declared in src/components/head/Fonts.astro (self-hosted).
-     Heading and body: Sora and Satoshi. The font picker (dev and the review
-     deploy; see src/components/dev/enabled.ts) can swap either at runtime by
-     setting these on <html>.
-     Headings are the display, headline, strip and title styles (see the base layer);
+     Headings are the display, headline and title styles (see the base layer);
      everything else is body. --font-sans is left at Tailwind's default:
      nothing uses it, and <html> sets --font-body. */
   --font-heading: "Sora Variable", ui-sans-serif, system-ui, sans-serif;
@@ -156,15 +153,11 @@
     text-rendering: optimizeLegibility;
   }
 
-  /* Heading styles use the heading face (a font-* utility still overrides).
-     For a heading font with an optical-size axis, it's pinned to a display
-     size so small headings match large ones; fonts without the axis (like
-     the default, Sora) ignore it. */
+  /* Heading styles use the heading face (a font-* utility still overrides). */
   .text-display,
   .text-headline,
   .text-title {
     font-family: var(--font-heading);
-    font-variation-settings: "opsz" var(--heading-opsz, 72);
   }
 }
 

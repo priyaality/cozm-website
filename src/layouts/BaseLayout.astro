@@ -2,7 +2,6 @@
 import Fonts from '../components/head/Fonts.astro';
 import Seo from '../components/head/Seo.astro';
 import '../styles/global.css';
-import FontPicker from '../components/dev/FontPicker.astro';
 import ContactDrawer from '../components/ui/ContactDrawer.astro';
 import CopyEmailOnClick from '../components/ui/CopyEmailOnClick.astro';
 import PageTransition from '../components/PageTransition.astro';
@@ -57,7 +56,6 @@ const title = contactOpen ? 'Contact us — Cozm' : pageTitle;
     <slot />
     <ContactDrawer open={contactOpen} {pageTitle} />
     <CopyEmailOnClick />
-    <FontPicker />
     <script>
       import '../scripts/smooth-scroll';
     </script>

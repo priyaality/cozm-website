@@ -1,8 +1,7 @@
 ---
 /**
- * Fonts — goes in <head>. Self-hosted font faces (Latin subset, woff2 only),
- * preloads for the two faces every page paints first, and the font picker's
- * pre-paint script (when enabled; see ../dev/enabled.ts).
+ * Fonts — goes in <head>. Self-hosted font faces (Latin subset, woff2 only) and
+ * preloads for the two faces every page paints first (Sora and Satoshi).
  *
  * Only the Latin subset is declared: the copy is English and every character it
  * uses (curly quotes, dashes, ©, −) is in this unicode-range. The `→` in a
@@ -12,13 +11,12 @@
  * The face rules are inlined rather than bundled: a few hundred bytes per page,
  * and the browser knows the font URLs without waiting for the stylesheet.
  */
-import sora from '@fontsource-variable/sora/files/sora-latin-wght-normal.woff2?url';
+import sora from '../../assets/fonts/sora-variable.woff2?url';
 import satoshi from '../../assets/fonts/satoshi-variable.woff2?url';
 // Not preloaded: only the approach dial's agency lines use it, so it loads when they render.
 import satoshiItalic from '../../assets/fonts/satoshi-variable-italic.woff2?url';
-import plexMono from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url';
-import caveat from '@fontsource/caveat/files/caveat-latin-400-normal.woff2?url';
-import FontPickerHead from '../dev/FontPickerHead.astro';
+import plexMono from '../../assets/fonts/ibm-plex-mono-400.woff2?url';
+import caveat from '../../assets/fonts/caveat-400.woff2?url';
 
 const LATIN =
   'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD';
@@ -39,4 +37,3 @@ const css = [
 <link rel="preload" href={sora} as="font" type="font/woff2" crossorigin />
 <link rel="preload" href={satoshi} as="font" type="font/woff2" crossorigin />
 <style is:inline set:html={css} />
-<FontPickerHead />
