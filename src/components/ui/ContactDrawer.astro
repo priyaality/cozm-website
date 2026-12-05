@@ -15,8 +15,8 @@
  *          (src/pages/contact.astro renders the home page with the drawer
  *          already open), Close swaps the URL to the home page instead.
  *
- * Motion: 800ms cubic-bezier(0.25, 1, 0.5, 1), fitted to works.studio's tray
- * (within ~3px at every frame). The drawer, the header and the page content
+ * Motion: 700ms cubic-bezier(0.1, 0.7, 0.3, 1.01): a quick start that settles
+ * softly, with a hint of overshoot at the end. The drawer, the header and the page content
  * all move on the same curve, so the drawer's bottom edge stays on the top of
  * the page all the way down. State lives on <html> as data-contact:
  * closed (absent) → ready → open → closing → closed. Instant with
@@ -147,8 +147,8 @@ const maskStyle = (src: string) => `mask: url(${src}) center / contain no-repeat
 
 <style is:global>
   :root {
-    --contact-duration: 800ms;
-    --contact-ease: cubic-bezier(0.25, 1, 0.5, 1);
+    --contact-duration: 700ms;
+    --contact-ease: cubic-bezier(0.1, 0.7, 0.3, 1.01);
     /* The nav rising a little and fading into its dock after the drawer covers the mobile menu. */
     --contact-dock-duration: 200ms;
   }
@@ -290,7 +290,7 @@ const maskStyle = (src: string) => `mask: url(${src}) center / contain no-repeat
   let dockTimer: number | undefined;
   let settleTimer: number | undefined;
 
-  const durationMs = () => (reducedMotion.matches ? 0 : 800);
+  const durationMs = () => (reducedMotion.matches ? 0 : 700);
   /** The page behind the drawer: out of reach (and the tab order) while it's open. */
   const setPageInert = (inert: boolean) => {
     document.querySelectorAll<HTMLElement>('body > main, body > footer').forEach((el) => {

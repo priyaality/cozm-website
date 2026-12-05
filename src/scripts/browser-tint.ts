@@ -46,7 +46,7 @@ const queue = () => {
   queued = true;
   requestAnimationFrame(sync);
 };
-/** After a state change: now, and again once colour fades (300ms) and the contact drawer (800ms) settle. */
+/** After a state change: now, and again once colour fades (300ms) and the contact drawer (700ms) settle. */
 const settle = () => {
   queue();
   setTimeout(queue, 350);
