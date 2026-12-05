@@ -1,8 +1,4 @@
 import type { ImageMetadata } from 'astro';
-import uncovered from '../assets/images/work-uncovered.png';
-import capmint from '../assets/images/work-capmint.png';
-import paisasmart from '../assets/images/work-paisasmart.png';
-import masaba from '../assets/images/work-masaba.png';
 import theCraft from '../assets/originals/the-craft-studio.jpg';
 import servicePodcasts from '../assets/services/podcasts.jpeg';
 import serviceDocumentaries from '../assets/services/documentaries.png';
@@ -37,48 +33,6 @@ export const homeStatement = [
   'Our teams are highly qualified creatives with backgrounds in business and technology. We understand content, and we understand business.',
 ];
 
-/**
- * Hero video, also used by the Originals showcase. Always muted, so encoded without
- * audio: hero.webm (AV1: SVT-AV1 preset 2, CRF 46) and hero.mp4 (H.264 High@4.0,
- * two-pass 400 kb/s, +faststart), each with a keyframe at startAt so the #t= start
- * decodes at once. hero.jpg is the frame at startAt, shown in the player card before
- * playback and as the "now playing" artwork.
- * title / subtitle are the labels shown on the player and "now playing" cards.
- */
-export const heroVideo = {
-  /** H.264 MP4, plays everywhere. */
-  src: withBase('/video/hero.mp4'),
-  type: 'video/mp4',
-  /** Every encoding, best first (AV1 is about half the MP4's size). */
-  sources: [
-    { src: withBase('/video/hero.webm'), type: 'video/webm; codecs="av01.0.05M.08"' },
-    { src: withBase('/video/hero.mp4'), type: 'video/mp4; codecs="avc1.640028"' },
-  ],
-  /** Frame of the video at `startAt` (the clip opens on black, so the first frame isn't usable). */
-  poster: withBase('/video/hero.jpg') as string | undefined,
-  /** Seconds into the video to show in the card and start playing from. */
-  startAt: 3,
-  title: 'All Risk is creative',
-  subtitle: 'Cozm Originals',
-  /** Shown until the video's real duration loads. */
-  duration: '0:47',
-};
-
-export const services = [
-  'Podcasts',
-  'Documentaries',
-  'Long-form interviews',
-  'Video essays',
-  'YouTube channels',
-  'Short-form video',
-  'Content strategy',
-  'Format & IP development',
-  'Editorial direction',
-  'Launch & release strategy',
-  'Publishing systems',
-  'In-house teams',
-];
-
 /** URL slug for a work project (used to deep-link into /work?project=<slug>). */
 export const workSlug = (title: string) =>
   title
@@ -89,10 +43,6 @@ export const workSlug = (title: string) =>
 export type WorkItem = {
   title: string;
   description: string;
-  /** Cover image (/work). Featured-only items (no /work entry yet) can leave it out. */
-  image?: ImageMetadata;
-  /** CSS object-position reproducing the Figma crop. */
-  position?: string;
   /** Looping muted reel shown in the Featured work card. */
   video?: string;
 };
@@ -102,28 +52,22 @@ export const featuredWork: WorkItem[] = [
   {
     title: 'The Uncovered Podcast',
     description: 'Philosophical conversations with India’s top business leaders.',
-    image: uncovered,
     video: withBase('/video/work/uncovered.mp4'),
   },
   {
     title: 'CapMint Stories',
     description: 'Documentaries chronicling human moments in the lives of India’s most popular traders and investors.',
-    image: capmint,
-    position: '21.2% 50%',
     video: withBase('/video/work/capmint.mp4'),
   },
   {
     title: 'How I Masaba',
     description: 'Masaba Gupta speaks to the world’s most influential women in business, arts and philanthropy.',
-    image: masaba,
     video: withBase('/video/work/masaba.mp4'),
   },
   {
     title: 'PaisaSmart',
     description:
       'Video essays and Podcast series for Elixir Equities’ PaisaSmart, a mutual fund distribution platform.',
-    image: paisasmart,
-    position: '18.6% 50%',
     video: withBase('/video/work/paisasmart.mp4'),
   },
   {
@@ -190,7 +134,7 @@ const work = (title: string): WorkItem => {
  * Placeholder for a subscriber / view count not filled in yet (the numbers may
  * later be fetched from YouTube at build time).
  */
-export const COUNT_TBC = '—';
+const COUNT_TBC = '—';
 
 /** The /work page list (same order as featured work and the hero playlist). Copy from the Notion "Work" page. */
 export const workProjects: WorkProject[] = [

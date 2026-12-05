@@ -22,8 +22,6 @@
   --color-black: #0a0501; /* primary text, borders, primary button, footer background */
   --color-brick-red: #a53333; /* homepage background, Play button, agency lines on /approach */
   --color-black-muted: rgb(10 5 1 / 0.7); /* secondary body copy */
-  --color-black-faint: rgb(10 5 1 / 0.4); /* de-emphasised copy (unselected "What we do" tabs) */
-  --color-scrim: rgb(10 5 1 / 0.6); /* overlay on work imagery */
   --color-black-60: rgb(10 5 1 / 0.6); /* home statement letters not yet lit */
   --color-butter-60: rgb(254 253 222 / 0.6); /* secondary text and rules on black (/work, "What we do") */
   --color-paper: #ffffff; /* media placeholder cards */
@@ -203,26 +201,23 @@
 }
 
 /*
- * Project tabs (/work, /originals — see src/scripts/project-tabs.ts): with JS,
- * each set of panels / media shares one grid cell and the selected one
+ * Project tabs (/originals — see src/scripts/project-tabs.ts): with JS,
+ * each set of panels shares one grid cell and the selected one
  * (data-active) crossfades in, so switching never moves the layout. Without JS
  * they're all shown, one after another.
  */
-html.js [data-project-panel],
-html.js [data-project-media] {
+html.js [data-project-panel] {
   grid-area: 1 / 1;
   transition:
     opacity 0.3s ease-in-out,
     visibility 0.3s;
 }
-html.js [data-project-panel]:not([data-active]),
-html.js [data-project-media]:not([data-active]) {
+html.js [data-project-panel]:not([data-active]) {
   opacity: 0;
   visibility: hidden;
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-project-panel],
-  [data-project-media] {
+  [data-project-panel] {
     transition: none !important;
   }
 }

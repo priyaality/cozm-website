@@ -8,6 +8,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "knip": "knip",
     "lint": "oxlint",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
@@ -24,6 +25,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "knip": "^6.51.1",
     "oxfmt": "^0.78.0",
     "oxlint": "^1.93.0",
     "typescript": "^6.0.3",
