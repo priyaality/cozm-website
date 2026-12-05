@@ -26,6 +26,13 @@
  * butter 493:1232, brick red 493:1264), so the drawer and the nav docked at its
  * bottom read as one piece. Over the home hero the nav counts as black.
  *
+ * From the open mobile menu it runs in two steps instead: the drawer comes
+ * down over the menu (above the header, which stays put), then, hidden behind
+ * it, the menu closes and the page drops into place, and the nav rises 12px
+ * and fades into its dock at the bottom (500ms). html[data-contact-overlay]
+ * marks the steps: "cover" while the drawer comes down, "dock" for the frame
+ * that parks the nav, hidden, just below its dock.
+ *
  * Page content is moved with transforms on <main> and the footer. Pinned
  * sections are position: sticky, which still works inside a transform; the
  * header is fixed and moved on its own.
@@ -91,13 +98,19 @@ const maskStyle = (src: string) => `mask: url(${src}) center / contain no-repeat
   inert={!open}
   class="contact-drawer fixed inset-x-0 top-0 z-[45] flex flex-col bg-(--drawer-bg) px-gutter pb-nav text-(--drawer-fg)"
 >
-  <div class="flex justify-end p-2">
+  <!-- Below lg, spaced like the header so the X sits exactly where the menu button is. -->
+  <div class="flex justify-end pt-3 lg:p-2">
     <button
       type="button"
       data-contact-close
-      class="button-pad cursor-pointer text-nav leading-none font-semibold text-(--drawer-close) transition-opacity [--btn-py:0.625rem] hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+      aria-label="Close"
+      class="-mr-2 flex size-10 cursor-pointer items-center justify-center text-(--drawer-close) transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current lg:mr-0 button-pad [--btn-py:0] lg:size-auto lg:text-nav lg:leading-none lg:font-semibold lg:[--btn-py:0.625rem]"
     >
-      <span class="button-label">Close</span>
+      <!-- Phones and tablets: the mobile menu's close icon; desktop: the "Close" label (Figma). -->
+      <svg viewBox="0 0 24 24" class="size-6 lg:hidden" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <path d="M5 5l14 14M19 5L5 19"></path>
+      </svg>
+      <span class="button-label max-lg:hidden" aria-hidden="true">Close</span>
     </button>
   </div>
 
@@ -113,14 +126,14 @@ const maskStyle = (src: string) => `mask: url(${src}) center / contain no-repeat
               {...(action.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
               class="group flex items-center gap-2 p-2 text-body transition-colors duration-150 hover:bg-(--drawer-hover) hover:text-butter focus-visible:bg-(--drawer-hover) focus-visible:text-butter focus-visible:outline-none"
             >
-              <span aria-hidden="true" class="size-6 shrink-0 bg-current" style={maskStyle(action.icon.src)} />
+              <span aria-hidden="true" class="size-6 shrink-0 bg-current max-lg:size-4.5" style={maskStyle(action.icon.src)} />
               <span class="min-w-0 flex-1">
                 {action.label}
                 {action.external && <span class="sr-only"> (opens in a new tab)</span>}
               </span>
               <span
                 aria-hidden="true"
-                class="size-6 shrink-0 bg-current opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+                class="size-6 shrink-0 bg-current opacity-0 max-lg:size-4.5 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
                 style={maskStyle(arrowUpRightIcon.src)}
               />
             </a>
@@ -135,6 +148,8 @@ const maskStyle = (src: string) => `mask: url(${src}) center / contain no-repeat
   :root {
     --contact-duration: 800ms;
     --contact-ease: cubic-bezier(0.25, 1, 0.5, 1);
+    /* The nav rising a little and fading into its dock after the drawer covers the mobile menu. */
+    --contact-dock-duration: 500ms;
   }
   /* Tones (see above). --drawer-close: the Close label; --drawer-hover: a row's hover fill. */
   .contact-drawer {
@@ -196,9 +211,36 @@ const maskStyle = (src: string) => `mask: url(${src}) center / contain no-repeat
   html[data-contact='open'] {
     overflow: hidden;
   }
+  /* Over the mobile menu (see above): the drawer above the header; the header and
+     page hold still until the drawer covers them, then jump into place unseen. */
+  html[data-contact-overlay] .contact-drawer {
+    z-index: 55;
+  }
+  html[data-contact-overlay] #site-header,
+  html[data-contact-overlay] body > main,
+  html[data-contact-overlay] body > footer {
+    transition: none;
+  }
+  html[data-contact-overlay='cover'] #site-header,
+  html[data-contact-overlay='cover'] body > main,
+  html[data-contact-overlay='cover'] body > footer {
+    transform: none;
+  }
+  /* Parked a little below the dock, hidden, to rise and fade in. */
+  html[data-contact-overlay='dock'] #site-header {
+    opacity: 0;
+    transform: translateY(calc(100vh - var(--spacing-nav) + 12px));
+    transform: translateY(calc(100dvh - var(--spacing-nav) + 12px));
+  }
+  html[data-contact='open'][data-contact-docking] #site-header {
+    transition:
+      transform var(--contact-dock-duration) ease-out,
+      opacity var(--contact-dock-duration) ease-out;
+  }
   @media (prefers-reduced-motion: reduce) {
     :root {
       --contact-duration: 0ms;
+      --contact-dock-duration: 0ms;
     }
   }
 </style>
@@ -214,10 +256,13 @@ const maskStyle = (src: string) => `mask: url(${src}) center / contain no-repeat
   const CONTACT_PATH = '/contact';
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const STATE_KEY = 'cozmContact';
+  /** The nav rising and fading into its dock (--contact-dock-duration). */
+  const DOCK_MS = 500;
 
   let lastTrigger: HTMLElement | null = null;
   let previousTitle = document.title;
   let closeTimer: number | undefined;
+  let dockTimer: number | undefined;
 
   const durationMs = () => (reducedMotion.matches ? 0 : 800);
   /** The page behind the drawer: out of reach (and the tab order) while it's open. */
@@ -241,9 +286,26 @@ const maskStyle = (src: string) => `mask: url(${src}) center / contain no-repeat
     drawer.dataset.contactTone = tone;
   };
 
-  const open = () => {
+  /** Over the mobile menu, once the drawer is down: close the menu and dock the nav, out of sight. */
+  const dock = () => {
+    document.dispatchEvent(new Event('contact:menu-close'));
+    // The menu's CTA is gone with it: closing returns focus to the menu button instead.
+    lastTrigger = document.querySelector<HTMLElement>('[data-mobile-menu-toggle]');
+    root.dataset.contactOverlay = 'dock';
+    void drawer?.offsetHeight;
+    delete root.dataset.contactOverlay;
+    root.dataset.contactDocking = '';
+    dockTimer = window.setTimeout(() => delete root.dataset.contactDocking, DOCK_MS);
+  };
+
+  const open = (overMenu = false) => {
     if (!drawer || isOpen()) return;
     clearTimeout(closeTimer);
+    // Reopened (Forward) while still going back up over the menu: same two steps.
+    if (overMenu || root.dataset.contactOverlay === 'cover') {
+      root.dataset.contactOverlay = 'cover';
+      dockTimer = window.setTimeout(dock, durationMs());
+    }
     // Pick the colours before anything moves (not while closing: the tone is already set).
     if (root.dataset.contact !== 'closing') matchNavTone();
     // Turn the transitions on first, then move, so the first frame animates.
@@ -265,9 +327,14 @@ const maskStyle = (src: string) => `mask: url(${src}) center / contain no-repeat
     setPageInert(false);
     setExpanded(false);
     document.title = previousTitle;
+    // Closed before the nav docked (still over the menu): the drawer goes back up over
+    // the open menu, and the overlay stays until it's gone.
+    clearTimeout(dockTimer);
+    delete root.dataset.contactDocking;
     clearTimeout(closeTimer);
     closeTimer = window.setTimeout(() => {
       if (root.dataset.contact === 'closing') delete root.dataset.contact;
+      delete root.dataset.contactOverlay;
     }, durationMs());
     lastTrigger?.focus({ preventScroll: true });
     lastTrigger = null;
@@ -290,7 +357,8 @@ const maskStyle = (src: string) => `mask: url(${src}) center / contain no-repeat
     if (isOpen()) return closeBtn?.click();
     lastTrigger = trigger;
     history.pushState({ [STATE_KEY]: true }, '', withBase(CONTACT_PATH));
-    open();
+    // From the mobile menu: the drawer comes down over it, then docks the nav (see above).
+    open(Boolean(trigger.closest('[data-mobile-menu]')));
   });
 
   closeBtn?.addEventListener('click', () => {

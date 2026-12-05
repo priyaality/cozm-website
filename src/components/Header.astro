@@ -270,9 +270,12 @@ const here = withoutBase(Astro.url.pathname);
     };
 
     toggle?.addEventListener('click', () => setMenuOpen(!menuOpen));
+    // The "Contact us" CTA leaves the menu open: the contact drawer comes down over it,
+    // then closes it (ContactDrawer.astro, the contact:menu-close event).
     menu
-      ?.querySelectorAll('a, [data-contact-open]')
+      ?.querySelectorAll('a:not([data-contact-open])')
       .forEach((el) => el.addEventListener('click', () => setMenuOpen(false)));
+    document.addEventListener('contact:menu-close', () => setMenuOpen(false));
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && menuOpen) {
         setMenuOpen(false);
