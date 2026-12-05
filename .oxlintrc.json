@@ -9,5 +9,5 @@
     "builtin": true,
     "browser": true
   },
-  "ignorePatterns": ["dist/**", ".astro/**"]
+  "ignorePatterns": ["dist/**", ".astro/**", "worker-configuration.d.ts"]
 }

@@ -1,26 +1,38 @@
 ---
 /**
- * NotifyForm — "Enter your email ID" + "Notify me". A dummy for now: it isn't
- * sent anywhere. On submit it checks the address (type="email" plus a pattern
- * that needs a dot in the domain), shows an error or a thank-you below, and
- * clears the field when it's valid.
+ * NotifyForm — "Enter your email ID" + "Notify me". Submits JSON to the
+ * Cloudflare Worker endpoint (`POST /api/notify`), which validates the email
+ * and sends a notification via Cloudflare Email Service.
  *
  * The field is exactly as tall as a large Button (28px padding each side + one
  * line + borders). It's set as a height rather than padding: browsers give a
  * text field's line more room than its line-height, which made it 6px taller.
  */
 import Button from './Button.astro';
+import { withBase } from '../../lib/paths';
 
 interface Props {
   /** Unique id prefix for the field and its status line. */
   id: string;
+  /** Original title sent along with the signup (e.g. "The Craft"). */
+  show?: string;
 }
 
-const { id } = Astro.props;
+const { id, show = 'The Craft' } = Astro.props;
+const endpoint = withBase('/api/notify');
 ---
 
-<form data-notify class="flex flex-col gap-2" novalidate>
+<form data-notify data-endpoint={endpoint} data-show={show} class="flex flex-col gap-2" novalidate>
   <label for={`${id}-email`} class="sr-only">Email address</label>
+  <!-- Honeypot field for spam bots; hidden visually and from assistive tech. -->
+  <input
+    type="text"
+    name="company"
+    tabindex="-1"
+    autocomplete="off"
+    aria-hidden="true"
+    class="pointer-events-none absolute -left-[9999px] h-0 w-0 opacity-0"
+  />
   <div class="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
     <input
       id={`${id}-email`}
@@ -35,7 +47,7 @@ const { id } = Astro.props;
       aria-describedby={`${id}-status`}
       class="h-[calc(3.5rem+1lh+2px)] min-w-0 border border-black bg-butter px-6 button-text text-black placeholder:text-black/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current sm:px-10"
     />
-    <Button type="submit" variant="primary">Notify me</Button>
+    <Button type="submit" variant="primary" data-notify-submit>Notify me</Button>
   </div>
   <p id={`${id}-status`} data-notify-status aria-live="polite" class="text-small empty:hidden"></p>
 </form>
@@ -43,11 +55,19 @@ const { id } = Astro.props;
 <script>
   document.querySelectorAll<HTMLFormElement>('[data-notify]').forEach((form) => {
     const input = form.querySelector<HTMLInputElement>('input[type=email]');
+    const honeypot = form.querySelector<HTMLInputElement>('input[name=company]');
+    const submit = form.querySelector<HTMLButtonElement>('[data-notify-submit]');
     const status = form.querySelector<HTMLElement>('[data-notify-status]');
+    const endpoint = form.dataset.endpoint ?? '/api/notify';
+    const show = form.dataset.show ?? 'The Craft';
     if (!input || !status) return;
 
-    form.addEventListener('submit', (event) => {
+    let pending = false;
+
+    form.addEventListener('submit', async (event) => {
       event.preventDefault();
+      if (pending) return;
+
       if (!input.checkValidity()) {
         input.setAttribute('aria-invalid', 'true');
         status.textContent = input.value.trim()
@@ -56,9 +76,42 @@ const { id } = Astro.props;
         input.focus();
         return;
       }
+
       input.removeAttribute('aria-invalid');
-      status.textContent = 'Thanks! We’ll email you when the first episode is out.';
-      form.reset();
+      pending = true;
+      if (submit) {
+        submit.disabled = true;
+        submit.setAttribute('aria-busy', 'true');
+      }
+      status.textContent = 'Saving your email…';
+
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: input.value.trim(),
+            show,
+            company: honeypot?.value ?? '',
+          }),
+        });
+        const data = (await response.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+        if (!response.ok || !data.ok) {
+          status.textContent =
+            data.error ?? 'Something went wrong. Please try again or email palash@cozm.in.';
+          return;
+        }
+        status.textContent = 'Thanks! We’ll email you when the first episode is out.';
+        form.reset();
+      } catch {
+        status.textContent = 'Something went wrong. Please try again or email palash@cozm.in.';
+      } finally {
+        pending = false;
+        if (submit) {
+          submit.disabled = false;
+          submit.removeAttribute('aria-busy');
+        }
+      }
     });
 
     // Clear the error as soon as the address becomes valid.

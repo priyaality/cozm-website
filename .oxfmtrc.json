@@ -8,5 +8,5 @@
   "arrowParens": "always",
   "bracketSpacing": true,
   "overrides": [{ "files": ["*.css"], "options": { "singleQuote": false } }],
-  "ignorePatterns": ["**/*.md", "bun.lock", "dist/**", ".astro/**", "public/**"]
+  "ignorePatterns": ["**/*.md", "bun.lock", "dist/**", ".astro/**", "public/**", "worker-configuration.d.ts"]
 }

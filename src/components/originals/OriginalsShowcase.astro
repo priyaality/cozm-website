@@ -109,7 +109,7 @@ const first = items[0].video!;
             {...item}
             tag={item.comingSoon ? '[COMING SOON]' : undefined}
           >
-            {item.comingSoon && <NotifyForm id={`original-${i}`} />}
+            {item.comingSoon && <NotifyForm id={`original-${i}`} show={item.title} />}
           </ProjectDetails>
         ))
       }
@@ -168,7 +168,7 @@ const first = items[0].video!;
           {...item}
           tag={item.comingSoon ? '[COMING SOON]' : undefined}
         >
-          {item.comingSoon && <NotifyForm id={`original-mobile-${i}`} />}
+          {item.comingSoon && <NotifyForm id={`original-mobile-${i}`} show={item.title} />}
         </ProjectDetails>
       </section>
     );

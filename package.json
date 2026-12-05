@@ -7,13 +7,15 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check",
+    "check": "astro check && tsc -p tsconfig.worker.json --noEmit",
     "knip": "knip",
     "lint": "oxlint",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
+    "cf:dev": "wrangler dev",
     "cf:deploy": "wrangler deploy",
     "cf:preview": "wrangler versions upload",
+    "cf:types": "wrangler types",
     "astro": "astro"
   },
   "dependencies": {
