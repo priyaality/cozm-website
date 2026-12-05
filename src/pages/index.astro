@@ -26,7 +26,7 @@ import { heroPlaylist, homeStatement, offerings } from '../data/site';
       <!-- Where the hero would scroll in normal flow. The header watches this
            (not the pinned hero) to know when the intro has reached the top. -->
       <div data-hero-area aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 h-svh"></div>
-      <div class="sticky top-0">
+      <div class="pin-passthrough sticky top-0">
         <HeroPlayer playlist={heroPlaylist} next="main-content" />
       </div>
 

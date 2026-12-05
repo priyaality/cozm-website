@@ -39,7 +39,7 @@ const dayClass = 'flex flex-col justify-self-end pr-6 lg:col-span-5 lg:pr-10';
   class="day-dial relative bg-butter px-gutter"
   style={`--dial-turns: ${steps.length - 1}; --dial-segment: ${segment}`}
 >
-  <div class="day-dial__stage relative">
+  <div class="day-dial__stage pin-passthrough relative">
     <!-- Wheel: its right edge on the first column's right edge (column 5 on desktop) -->
     <div class:list={[cols, 'pointer-events-none absolute inset-0']} aria-hidden="true">
       <div class="relative lg:col-span-5">

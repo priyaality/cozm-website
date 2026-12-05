@@ -26,7 +26,7 @@ const { aspect = 1352 / 800, tone = 'butter', class: className } = Astro.props;
 ---
 
 <section data-hscroll class:list={['hscroll relative', tone === 'red' ? 'bg-brick-red' : 'bg-butter', className]} data-tone={tone} style={`--hs-aspect: ${aspect}`}>
-  <div class="hscroll__stage">
+  <div class="hscroll__stage pin-passthrough">
     <div class="hscroll__track">
       <slot />
     </div>
