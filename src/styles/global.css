@@ -203,14 +203,16 @@
 /*
  * Pinned (sticky) layers that touch the bottom of the screen: iOS 26 Safari
  * tints its bottom toolbar from such an element instead of letting the page
- * show through, and with a transparent background it samples a stale colour.
- * It skips one that's transparent and ignores taps, so the layer itself lets
- * taps through and only its contents take them.
+ * show through (e.g. black from the pinned hero while the red intro covers
+ * it). It skips one that's invisible and ignores taps, so the layer itself is
+ * hidden and lets taps through, and only its contents show and take them.
  */
 .pin-passthrough {
+  visibility: hidden;
   pointer-events: none;
 }
 .pin-passthrough > * {
+  visibility: visible;
   pointer-events: auto;
 }
 
