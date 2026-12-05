@@ -168,6 +168,11 @@ const maskStyle = (src: string) => `mask: url(${src}) center / contain no-repeat
     --drawer-close: var(--color-black);
     --drawer-hover: var(--color-black);
   }
+  /* Settled open, the nav sits on the screen's bottom edge, right on iOS Safari's
+     toolbar: its own bottom rule would show as a line between them. */
+  html[data-contact-settled] #site-header {
+    border-bottom-color: transparent;
+  }
   /* The black rule between the drawer and the nav docked under it. */
   .contact-drawer::after {
     content: '';
@@ -260,11 +265,17 @@ const maskStyle = (src: string) => `mask: url(${src}) center / contain no-repeat
 
 <script>
   import { withBase, withoutBase } from '../../lib/paths';
+  import { hideToolbarFill, showToolbarFill } from '../../scripts/toolbar-fill';
 
   const root = document.documentElement;
   const drawer = document.querySelector<HTMLElement>('[data-contact-drawer]');
   const closeBtn = drawer?.querySelector<HTMLButtonElement>('[data-contact-close]');
   const header = document.getElementById('site-header');
+  /** Settled open: iOS Safari's toolbar shows the drawer's colour, not the page behind (toolbar-fill.ts). */
+  const settle = () => {
+    if (drawer) showToolbarFill(getComputedStyle(drawer).backgroundColor);
+    root.dataset.contactSettled = '';
+  };
   const triggers = () => document.querySelectorAll<HTMLElement>('[data-contact-open]');
   const CONTACT_PATH = '/contact/';
   const CONTACT_KEY = '/contact';
@@ -277,6 +288,7 @@ const maskStyle = (src: string) => `mask: url(${src}) center / contain no-repeat
   let previousTitle = document.title;
   let closeTimer: number | undefined;
   let dockTimer: number | undefined;
+  let settleTimer: number | undefined;
 
   const durationMs = () => (reducedMotion.matches ? 0 : 800);
   /** The page behind the drawer: out of reach (and the tab order) while it's open. */
@@ -303,6 +315,9 @@ const maskStyle = (src: string) => `mask: url(${src}) center / contain no-repeat
   /** Over the mobile menu, once the drawer is down: close the menu and dock the nav, out of sight. */
   const dock = () => {
     document.dispatchEvent(new Event('contact:menu-close'));
+    // Closing the menu takes its toolbar fill away: hand it straight to the drawer's
+    // colour, or iOS Safari's toolbar would flash see-through until the drawer settles.
+    if (drawer) showToolbarFill(getComputedStyle(drawer).backgroundColor);
     // The menu's CTA is gone with it: closing returns focus to the menu button instead.
     lastTrigger = document.querySelector<HTMLElement>('[data-mobile-menu-toggle]');
     root.dataset.contactOverlay = 'dock';
@@ -332,11 +347,20 @@ const maskStyle = (src: string) => `mask: url(${src}) center / contain no-repeat
     previousTitle = document.title;
     document.title = 'Contact Cozm — Start a content IP conversation';
     closeBtn?.focus({ preventScroll: true });
+    // Once it's down (and, from the menu, the nav has docked), fill under Safari's toolbar to match.
+    const settleMs = durationMs() + (root.dataset.contactOverlay ? DOCK_MS : 0);
+    clearTimeout(settleTimer);
+    settleTimer = window.setTimeout(() => {
+      if (isOpen()) settle();
+    }, settleMs);
   };
 
   const close = () => {
     if (!drawer || !isOpen()) return;
     root.dataset.contact = 'closing';
+    clearTimeout(settleTimer);
+    delete root.dataset.contactSettled;
+    hideToolbarFill();
     drawer.inert = true;
     setPageInert(false);
     setExpanded(false);
@@ -357,6 +381,7 @@ const maskStyle = (src: string) => `mask: url(${src}) center / contain no-repeat
   // Arrived at /contact directly: already open (server-rendered); wire up the rest.
   setExpanded(isOpen());
   if (drawer && isOpen()) {
+    settle();
     setPageInert(true);
     previousTitle = drawer.dataset.pageTitle ?? previousTitle;
   }

@@ -209,6 +209,8 @@ const here = withoutBase(Astro.url.pathname);
 </style>
 
 <script>
+  import { hideToolbarFill, showToolbarFill } from '../scripts/toolbar-fill';
+
   const header = document.getElementById('site-header');
   // A page can mark the hero's scroll position separately ([data-hero-area]), e.g.
   // when the hero itself is pinned and another section slides over it.
@@ -267,6 +269,9 @@ const here = withoutBase(Astro.url.pathname);
       toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
       iconMenu?.classList.toggle('hidden', open);
       iconClose?.classList.toggle('hidden', !open);
+      // iOS Safari's toolbar shows the menu's colour while it's open, not the page behind (toolbar-fill.ts).
+      if (open) showToolbarFill(getComputedStyle(menu).backgroundColor);
+      else hideToolbarFill();
     };
 
     toggle?.addEventListener('click', () => setMenuOpen(!menuOpen));
