@@ -3,12 +3,51 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import OriginalsShowcase from '../components/originals/OriginalsShowcase.astro';
 import Footer from '../components/Footer.astro';
-import { originals } from '../data/site';
+import { seo } from '../data/seo';
+import { originals, team } from '../data/site';
+import { withBase } from '../lib/paths';
+
+const site = Astro.site ?? new URL(Astro.url.origin);
+const home = new URL(withBase('/'), site).href;
+const originalsUrl = new URL(withBase('/originals/'), site).href;
+
+const originalsSchema: Record<string, unknown>[] = [
+  {
+    '@type': 'ItemList',
+    '@id': `${originalsUrl}#originals-list`,
+    name: 'COZM Originals',
+    itemListElement: originals.map((item, i) => {
+      const host = item.facts.find((f) => f.label === 'Host')?.value;
+      const sameAs = item.links?.map((l) => l.href) ?? [];
+      return {
+        '@type': 'ListItem',
+        position: i + 1,
+        item: {
+          '@type': item.category === 'Podcast' ? 'PodcastSeries' : 'CreativeWorkSeries',
+          name: item.title,
+          description: [item.description, item.about].filter(Boolean).join(' '),
+          url: originalsUrl,
+          genre: item.category,
+          inLanguage: seo.lang,
+          producer: { '@id': `${home}#organization` },
+          ...(host && {
+            creator: host === team.name ? { '@id': `${home}#founder` } : { '@type': 'Person', name: host },
+          }),
+          ...(sameAs.length > 0 && { sameAs }),
+        },
+      };
+    }),
+  },
+];
 ---
 
 <BaseLayout
   title="Cozm Originals: the shows we bet on ourselves"
   description="Cozm Originals are the shows we bet on ourselves, like All Risk is Creative, hosted by Palash Kulkarni, on people who bet everything on an idea."
+  pageType="CollectionPage"
+  breadcrumb="COZM Originals"
+  mainEntityId="#originals-list"
+  extraGraph={originalsSchema}
 >
   <Header />
 

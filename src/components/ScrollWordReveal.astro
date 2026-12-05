@@ -16,9 +16,10 @@
  *  - the last letter is lit once it has scrolled up to 60% of the screen
  *    height.
  *
- * Screen readers get each paragraph as plain text; the letter-by-letter copy
- * is hidden from them. The first paragraph is the page's h1. Without JS, or
- * with prefers-reduced-motion, everything is lit.
+ * Static HTML keeps each paragraph as plain text (clean for search engines,
+ * AI crawlers, no-JS and reduced motion). On the client, when motion is
+ * enabled, each paragraph is split into visual letter spans (aria-hidden)
+ * paired with an sr-only copy for screen readers.
  */
 interface Props {
   paragraphs: string[];
@@ -38,23 +39,7 @@ const { paragraphs, id } = Astro.props;
     {
       paragraphs.map((paragraph, i) => {
         const Tag = i === 0 ? 'h1' : 'p';
-        return (
-          <Tag data-reveal-paragraph>
-            <span class="sr-only">{paragraph}</span>
-            <span aria-hidden="true">
-              {paragraph.split(/\s+/).map((word) => (
-                <>
-                  {/* Each word's letters stay together, so lines still break between words. */}
-                  <span class="whitespace-nowrap">
-                    {[...word].map((letter) => (
-                      <span class="word-reveal__letter">{letter}</span>
-                    ))}
-                  </span>{' '}
-                </>
-              ))}
-            </span>
-          </Tag>
-        );
+        return <Tag data-reveal-paragraph>{paragraph}</Tag>;
       })
     }
   </div>
@@ -70,15 +55,15 @@ const { paragraphs, id } = Astro.props;
     letter-spacing: -0.03em;
   }
   /* Lit is butter (the section's text colour); while the reveal runs, letters
-     not yet lit are black at 60%. */
-  .word-reveal[data-active] .word-reveal__letter:not([data-lit]) {
+     not yet lit are black at 60%. :global() matches spans hydrated in JS. */
+  .word-reveal[data-active] :global(.word-reveal__letter:not([data-lit])) {
     color: var(--color-black-60);
   }
   /* The letter the edge is passing through: lit up to --edge (0–1) of its
      width, with a hard stop. The text is painted by its background, clipped to
      the glyph; the box is widened by --bleed each side (without moving
      anything) so a glyph that overhangs its letter box isn't cut off. */
-  .word-reveal[data-active] .word-reveal__letter[data-edge] {
+  .word-reveal[data-active] :global(.word-reveal__letter[data-edge]) {
     --bleed: 0.15em;
     margin-inline: calc(var(--bleed) * -1);
     padding-inline: var(--bleed);
@@ -100,15 +85,47 @@ const { paragraphs, id } = Astro.props;
 
   document.querySelectorAll<HTMLElement>('[data-word-reveal]').forEach((root) => {
     const text = root.querySelector<HTMLElement>('.word-reveal');
-    const letters = [...root.querySelectorAll<HTMLElement>('.word-reveal__letter')];
-    const firstParagraph = root.querySelector<HTMLElement>('[data-reveal-paragraph]');
-    const firstCount = firstParagraph?.querySelectorAll('.word-reveal__letter').length ?? 0;
-    const count = letters.length;
-    if (!text || !count || !firstCount) return;
+    const paragraphs = [...root.querySelectorAll<HTMLElement>('[data-reveal-paragraph]')];
+    if (!text || paragraphs.length === 0) return;
 
+    let letters: HTMLElement[] = [];
+    let firstCount = 0;
+    let count = 0;
     /** Letters fully lit, in order; the next one (if any) is the edge letter. */
-    let litCount = count;
+    let litCount = 0;
     let edge: HTMLElement | undefined;
+
+    /** Split plain SSR paragraphs into sr-only text + letter spans once motion is active. */
+    const ensureSplit = () => {
+      if (count > 0) return;
+      paragraphs.forEach((p, idx) => {
+        const raw = (p.textContent ?? '').trim();
+        const sr = document.createElement('span');
+        sr.className = 'sr-only';
+        sr.textContent = raw;
+
+        const visual = document.createElement('span');
+        visual.setAttribute('aria-hidden', 'true');
+        const words = raw.split(/\s+/);
+        words.forEach((word, wIdx) => {
+          const wordSpan = document.createElement('span');
+          wordSpan.className = 'whitespace-nowrap';
+          for (const ch of word) {
+            const letterSpan = document.createElement('span');
+            letterSpan.className = 'word-reveal__letter';
+            letterSpan.textContent = ch;
+            wordSpan.append(letterSpan);
+            letters.push(letterSpan);
+          }
+          visual.append(wordSpan);
+          if (wIdx < words.length - 1) visual.append(' ');
+        });
+        if (idx === 0) firstCount = letters.length;
+        p.replaceChildren(sr, visual);
+      });
+      count = letters.length;
+      litCount = count;
+    };
 
     /** `position` runs 0 (nothing lit) → count (everything lit), continuously. */
     const render = (position: number) => {
@@ -150,6 +167,8 @@ const { paragraphs, id } = Astro.props;
       active = !reducedMotion.matches;
       text.toggleAttribute('data-active', active);
       if (!active) return;
+      ensureSplit();
+      if (!count || !firstCount) return;
       if (litCount === count) letters.forEach((letter) => letter.setAttribute('data-lit', ''));
 
       const viewport = window.innerHeight;

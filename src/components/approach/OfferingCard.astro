@@ -25,11 +25,14 @@ interface Props extends HTMLAttributes<'div'> {
   variant?: 'cards' | 'accordion';
   /** Extra classes for the image box (e.g. an aspect ratio on small screens). */
   imageClass?: string;
+  /** True when rendered inside an aria-hidden duplicate container (keeps alt empty). */
+  decorative?: boolean;
 }
 
-const { item, variant = 'cards', imageClass, class: className, ...attrs } = Astro.props;
+const { item, variant = 'cards', imageClass, decorative = false, class: className, ...attrs } = Astro.props;
 const accordion = variant === 'accordion';
 const maxLogoHeight = Math.max(...Object.values(clientLogos).map((logo) => logo.height));
+const serviceLabel = item.name.replace(/\n/g, ' ');
 ---
 
 <div
@@ -48,7 +51,7 @@ const maxLogoHeight = Math.max(...Object.values(clientLogos).map((logo) => logo.
       item.image && (
         <Image
           src={item.image}
-          alt=""
+          alt={decorative ? '' : `COZM ${serviceLabel} production`}
           class="absolute inset-0 size-full object-cover"
           widths={[640, 1280]}
           sizes="(min-width: 64rem) 55vw, 90vw"
@@ -68,7 +71,7 @@ const maxLogoHeight = Math.max(...Object.values(clientLogos).map((logo) => logo.
             style={`--logo-max-h: ${maxLogoHeight}px`}
           >
             {item.clients.map((key) => (
-              <ClientLogo logo={clientLogos[key]} alt="" />
+              <ClientLogo logo={clientLogos[key]} alt={decorative ? '' : clientLogos[key].name} />
             ))}
           </div>
         </div>

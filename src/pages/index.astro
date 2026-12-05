@@ -11,11 +11,35 @@ import ScriptPage from '../components/script/ScriptPage.astro';
 import ScrollWordReveal from '../components/ScrollWordReveal.astro';
 import Footer from '../components/Footer.astro';
 import { heroPlaylist, homeStatement, offerings } from '../data/site';
+import { withBase } from '../lib/paths';
+
+const site = Astro.site ?? new URL(Astro.url.origin);
+const home = new URL(withBase('/'), site).href;
+const servicesSchema: Record<string, unknown>[] = [
+  {
+    '@type': 'ItemList',
+    '@id': `${home}#services`,
+    name: 'COZM Services',
+    itemListElement: offerings.map((offering, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      item: {
+        '@type': 'Service',
+        name: offering.name.replace(/\n/g, ' '),
+        description: offering.description,
+        provider: { '@id': `${home}#organization` },
+        areaServed: { '@type': 'Country', name: 'India' },
+      },
+    })),
+  },
+];
 ---
 
 <BaseLayout
   title="Cozm — Original media for India’s top 10%"
   description="Cozm is a media studio that helps brands build original media for India’s top 10%: podcasts, documentaries and video essays, made with your team in 90 days."
+  mainEntityId="/#organization"
+  extraGraph={servicesSchema}
 >
   <Header />
 
@@ -59,7 +83,7 @@ import { heroPlaylist, homeStatement, offerings } from '../data/site';
             Here’s how the usual agency script goes, and how we’d rewrite it.
           </p>
         </div>
-        <Button href="/approach" variant="outline">Learn our approach</Button>
+        <Button href="/approach/" variant="outline">Learn our approach</Button>
       </div>
     </Section>
   </main>

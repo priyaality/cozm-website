@@ -266,7 +266,8 @@ const maskStyle = (src: string) => `mask: url(${src}) center / contain no-repeat
   const closeBtn = drawer?.querySelector<HTMLButtonElement>('[data-contact-close]');
   const header = document.getElementById('site-header');
   const triggers = () => document.querySelectorAll<HTMLElement>('[data-contact-open]');
-  const CONTACT_PATH = '/contact';
+  const CONTACT_PATH = '/contact/';
+  const CONTACT_KEY = '/contact';
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const STATE_KEY = 'cozmContact';
   /** The nav rising and fading into its dock (--contact-dock-duration). */
@@ -329,7 +330,7 @@ const maskStyle = (src: string) => `mask: url(${src}) center / contain no-repeat
     setPageInert(true);
     setExpanded(true);
     previousTitle = document.title;
-    document.title = 'Contact us — Cozm';
+    document.title = 'Contact Cozm — Start a content IP conversation';
     closeBtn?.focus({ preventScroll: true });
   };
 
@@ -386,7 +387,7 @@ const maskStyle = (src: string) => `mask: url(${src}) center / contain no-repeat
   });
 
   window.addEventListener('popstate', () => {
-    const onContact = withoutBase(location.pathname) === CONTACT_PATH;
+    const onContact = withoutBase(location.pathname) === CONTACT_KEY;
     if (onContact) open();
     else close();
   });

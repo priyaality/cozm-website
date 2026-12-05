@@ -30,7 +30,7 @@ const here = withoutBase(Astro.url.pathname);
       <li>
         <a
           href={withBase(link.href)}
-          aria-current={link.href === here ? 'page' : undefined}
+          aria-current={link.href.replace(/\/$/, '') === here ? 'page' : undefined}
           class:list={[
             'block text-nav whitespace-nowrap',
             direction === 'row'

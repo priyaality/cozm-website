@@ -81,7 +81,7 @@ const here = withoutBase(Astro.url.pathname);
     <!-- Desktop CTA (on the 5-column side) -->
     <div class="hidden items-start justify-end lg:flex">
       <Button
-        href="/contact"
+        href="/contact/"
         data-contact-open
         data-no-transition
         variant="primary"
@@ -107,7 +107,7 @@ const here = withoutBase(Astro.url.pathname);
           <li>
             <a
               href={withBase(link.href)}
-              aria-current={link.href === here ? 'page' : undefined}
+              aria-current={link.href.replace(/\/$/, '') === here ? 'page' : undefined}
               class="block py-4 text-title text-(--nav-link) transition-colors aria-[current=page]:text-(--nav-active)"
             >
               {link.label}
@@ -118,7 +118,7 @@ const here = withoutBase(Astro.url.pathname);
     </ul>
 
     <div class="pt-8">
-      <Button href="/contact" data-contact-open data-no-transition variant="primary" size="lg" class="cursor-pointer">
+      <Button href="/contact/" data-contact-open data-no-transition variant="primary" size="lg" class="cursor-pointer">
         Contact us
       </Button>
     </div>

@@ -16,11 +16,11 @@ import type { ClientLogoKey } from './logos';
 export const contactHref: string | undefined = 'mailto:palash@cozm.in';
 
 export const navLinks = [
-  { label: 'Featured work', href: '/work' },
+  { label: 'Featured work', href: '/work/' },
   { label: 'Services', href: '/#services' },
-  { label: 'Approach', href: '/approach' },
-  { label: 'About', href: '/about' },
-  { label: 'COZM Originals', href: '/originals' },
+  { label: 'Approach', href: '/approach/' },
+  { label: 'About', href: '/about/' },
+  { label: 'COZM Originals', href: '/originals/' },
 ];
 
 /**
@@ -91,7 +91,7 @@ export const heroPlaylist: HeroPlaylistItem[] = featuredWork
     title: item.title,
     subtitle: 'Produced by Cozm',
     src: item.video,
-    workHref: withBase(`/work?project=${workSlug(item.title)}`),
+    workHref: withBase(`/work/?project=${workSlug(item.title)}`),
   }));
 
 /* ---------- Work page ---------- */
@@ -287,9 +287,9 @@ export const manifesto: { body: (string | (string | { label: string; href: strin
     'It is also a sound business. India’s top 10% is about 140 million people, and they are its emerging consumer class. Get a piece of their mind and you get a piece of their wallet.',
     [
       'We do it two ways: ',
-      { label: 'with companies', href: '/work' },
+      { label: 'with companies', href: '/work/' },
       ', by building great content and media capability inside them, and on our own, through ',
-      { label: 'COZM Originals', href: '/originals' },
+      { label: 'COZM Originals', href: '/originals/' },
       '.',
     ],
   ],
@@ -315,7 +315,7 @@ export const team = {
     'Palash is a writer, producer and creator working where business and storytelling meet. He studied engineering at IIT Bombay and has worked with Bain & Company, Disney+ Hotstar and Rainshine Entertainment, a media investment fund. That mix of consultant, investor and creator is COZM’s edge: he translates business goals into creative ones.',
     [
       'Palash hosts ',
-      { label: 'All Risk Is Creative', href: '/originals' },
+      { label: 'All Risk Is Creative', href: '/originals/' },
       ', writes about the business of creativity on ',
       { label: 'Substack', href: 'https://substack.com/@palashk' },
       ', and makes ',

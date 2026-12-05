@@ -1,8 +1,8 @@
 ---
 /**
  * Seo — the page's <head> metadata: title, description, canonical, robots,
- * Open Graph / Twitter card, icons, manifest, sitemap link and JSON-LD.
- * Rendered once by BaseLayout.
+ * Open Graph / Twitter card, icons, manifest, sitemap, llms.txt link and
+ * Schema.org JSON-LD. Rendered once by BaseLayout.
  *
  * Absolute URLs are built from `site` + `base` in astro.config, never a
  * hard-coded host. Any host other than cozm.in (e.g. staging/preview
@@ -11,6 +11,8 @@
 import { isProductionSite, seo } from '../../data/seo';
 import { withBase } from '../../lib/paths';
 
+export type PageSchemaType = 'WebPage' | 'CollectionPage' | 'AboutPage' | 'ContactPage';
+
 interface Props {
   title: string;
   description: string;
@@ -18,9 +20,26 @@ interface Props {
   image?: string;
   /** Keep this page out of search results (e.g. the 404 page). */
   noindex?: boolean;
+  /** Schema.org WebPage subtype for the current page. */
+  pageType?: PageSchemaType;
+  /** Label for the current page in BreadcrumbList (omitted on Home and noindex pages). */
+  breadcrumb?: string;
+  /** Optional `@id` fragment or full URL for WebPage.mainEntity. */
+  mainEntityId?: string;
+  /** Additional Schema.org `@graph` nodes representing visible content on this page. */
+  extraGraph?: Record<string, unknown>[];
 }
 
-const { title, description, image = seo.ogImage, noindex = false } = Astro.props;
+const {
+  title,
+  description,
+  image = seo.ogImage,
+  noindex = false,
+  pageType = 'WebPage',
+  breadcrumb,
+  mainEntityId,
+  extraGraph = [],
+} = Astro.props;
 
 const site = Astro.site ?? new URL(Astro.url.origin);
 const abs = (path: string) => new URL(withBase(path), site).href;
@@ -32,29 +51,107 @@ const home = abs('/');
 const ogImage = abs(image);
 const indexable = isProductionSite(Astro.site) && !noindex;
 
+const resolveEntityId = (id: string) => {
+  if (/^https?:\/\//.test(id)) return id;
+  if (id.startsWith('#')) return `${canonical}${id}`;
+  return abs(id);
+};
+
+const organizationNode: Record<string, unknown> = {
+  '@type': 'Organization',
+  '@id': `${home}#organization`,
+  name: seo.siteName,
+  alternateName: seo.alternateName,
+  legalName: seo.legalName,
+  url: home,
+  logo: {
+    '@type': 'ImageObject',
+    '@id': `${home}#logo`,
+    url: abs(seo.logo),
+    width: 512,
+    height: 512,
+  },
+  image: { '@id': `${home}#logo` },
+  description: seo.defaultDescription,
+  email: seo.email,
+  address: { '@type': 'PostalAddress', ...seo.address },
+  areaServed: { '@type': 'Country', name: 'India' },
+  knowsAbout: seo.knowsAbout,
+  contactPoint: {
+    '@type': 'ContactPoint',
+    contactType: 'business inquiries',
+    email: seo.email,
+    url: abs('/contact/'),
+  },
+  founder: { '@id': `${home}#founder` },
+  ...(seo.sameAs.length > 0 && { sameAs: seo.sameAs }),
+};
+
+const founderNode: Record<string, unknown> = {
+  '@type': 'Person',
+  '@id': `${home}#founder`,
+  name: seo.founder.name,
+  jobTitle: seo.founder.jobTitle,
+  description: seo.founder.description,
+  url: abs('/about/'),
+  worksFor: { '@id': `${home}#organization` },
+  alumniOf: { '@type': 'CollegeOrUniversity', name: seo.founder.alumniOf },
+  sameAs: seo.founder.sameAs,
+};
+
+const websiteNode: Record<string, unknown> = {
+  '@type': 'WebSite',
+  '@id': `${home}#website`,
+  url: home,
+  name: seo.siteName,
+  alternateName: seo.alternateName,
+  description: seo.defaultDescription,
+  inLanguage: seo.lang,
+  publisher: { '@id': `${home}#organization` },
+};
+
+const breadcrumbNode =
+  !noindex && breadcrumb
+    ? {
+        '@type': 'BreadcrumbList',
+        '@id': `${canonical}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: home },
+          { '@type': 'ListItem', position: 2, name: breadcrumb, item: canonical },
+        ],
+      }
+    : undefined;
+
+const webPageNode = !noindex
+  ? {
+      '@type': pageType,
+      '@id': `${canonical}#webpage`,
+      url: canonical,
+      name: title,
+      description,
+      inLanguage: seo.lang,
+      isPartOf: { '@id': `${home}#website` },
+      about: { '@id': `${home}#organization` },
+      primaryImageOfPage: {
+        '@type': 'ImageObject',
+        url: ogImage,
+        width: 1200,
+        height: 630,
+      },
+      ...(breadcrumbNode && { breadcrumb: { '@id': `${canonical}#breadcrumb` } }),
+      ...(mainEntityId && { mainEntity: { '@id': resolveEntityId(mainEntityId) } }),
+    }
+  : undefined;
+
 const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
-    {
-      '@type': 'Organization',
-      '@id': `${home}#organization`,
-      name: seo.siteName,
-      legalName: seo.legalName,
-      url: home,
-      logo: abs(seo.logo),
-      description: seo.defaultDescription,
-      address: { '@type': 'PostalAddress', ...seo.address },
-      founder: { '@type': 'Person', name: seo.founder.name, sameAs: seo.founder.sameAs },
-      ...(seo.sameAs.length > 0 && { sameAs: seo.sameAs }),
-    },
-    {
-      '@type': 'WebSite',
-      '@id': `${home}#website`,
-      url: home,
-      name: seo.siteName,
-      inLanguage: seo.lang,
-      publisher: { '@id': `${home}#organization` },
-    },
+    organizationNode,
+    founderNode,
+    websiteNode,
+    ...(webPageNode ? [webPageNode] : []),
+    ...(breadcrumbNode ? [breadcrumbNode] : []),
+    ...extraGraph,
   ],
 };
 // Escape '<' so no string in the data can close the <script> early.
@@ -64,7 +161,12 @@ const jsonLdHtml = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
 <title>{title}</title>
 <meta name="description" content={description} />
 {!noindex && <link rel="canonical" href={canonical} />}
-{!indexable && <meta name="robots" content="noindex, nofollow" />}
+<meta
+  name="robots"
+  content={indexable
+    ? 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
+    : 'noindex, nofollow'}
+/>
 
 <meta name="theme-color" content={seo.themeColor} />
 <link rel="icon" href={withBase('/favicon.ico')} sizes="32x32" />
@@ -72,6 +174,7 @@ const jsonLdHtml = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
 <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
 <link rel="manifest" href={withBase('/site.webmanifest')} />
 <link rel="sitemap" href={withBase('/sitemap-index.xml')} />
+<link rel="alternate" type="text/plain" title="LLMs.txt" href={withBase('/llms.txt')} />
 
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content={seo.siteName} />

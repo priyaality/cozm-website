@@ -62,6 +62,7 @@ const { items } = Astro.props;
         items.map((item, i) => (
           <OfferingCard
             item={item}
+            decorative
             data-wwd-panel
             data-active={i === 0 ? '' : undefined}
             class="wwd-cards__panel"

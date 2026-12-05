@@ -9,11 +9,35 @@ import AgencyComparison from '../components/approach/AgencyComparison.astro';
 import FeaturedWork from '../components/FeaturedWork.astro';
 import Footer from '../components/Footer.astro';
 import { approachSteps, contactHref, dayNinetyOne } from '../data/site';
+import { withBase } from '../lib/paths';
+
+const site = Astro.site ?? new URL(Astro.url.origin);
+const approachUrl = new URL(withBase('/approach/'), site).href;
+
+const approachSchema: Record<string, unknown>[] = [
+  {
+    '@type': 'HowTo',
+    '@id': `${approachUrl}#approach-howto`,
+    name: 'How COZM builds your content IP and in-house media team in 90 days',
+    description:
+      'In 90 days we create your format, train your team, set up the workflows and hand it over, so your brand keeps making its own media without an agency.',
+    totalTime: 'P90D',
+    step: approachSteps.map((step, i) => ({
+      '@type': 'HowToStep',
+      position: i + 1,
+      name: `Day ${step.day}`,
+      text: step.description,
+    })),
+  },
+];
 ---
 
 <BaseLayout
   title="Our approach: your own media team in 90 days — Cozm"
   description="In 90 days we create your format, train your team, set up the workflows and hand it over, so your brand keeps making its own media without an agency."
+  breadcrumb="Approach"
+  mainEntityId="#approach-howto"
+  extraGraph={approachSchema}
 >
   <Header />
 

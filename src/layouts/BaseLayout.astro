@@ -1,6 +1,6 @@
 ---
 import Fonts from '../components/head/Fonts.astro';
-import Seo from '../components/head/Seo.astro';
+import Seo, { type PageSchemaType } from '../components/head/Seo.astro';
 import '../styles/global.css';
 import ContactDrawer from '../components/ui/ContactDrawer.astro';
 import CopyEmailOnClick from '../components/ui/CopyEmailOnClick.astro';
@@ -13,13 +13,34 @@ interface Props {
   description?: string;
   /** Keep this page out of search results (e.g. the 404 page). */
   noindex?: boolean;
+  /** Schema.org WebPage subtype for the current page. */
+  pageType?: PageSchemaType;
+  /** Label for the current page in BreadcrumbList (omitted on Home). */
+  breadcrumb?: string;
+  /** Optional `@id` fragment or full URL for WebPage.mainEntity. */
+  mainEntityId?: string;
+  /** Additional Schema.org `@graph` nodes representing visible content on this page. */
+  extraGraph?: Record<string, unknown>[];
 }
 
-const { title: pageTitle = seo.defaultTitle, description = seo.defaultDescription, noindex = false } = Astro.props;
+const {
+  title: pageTitle = seo.defaultTitle,
+  description: pageDescription = seo.defaultDescription,
+  noindex = false,
+  pageType = 'WebPage',
+  breadcrumb,
+  mainEntityId,
+  extraGraph = [],
+} = Astro.props;
 
 // /contact renders the home page with the contact drawer already open (src/pages/contact.astro).
 const contactOpen = withoutBase(Astro.url.pathname) === '/contact';
-const title = contactOpen ? 'Contact us — Cozm' : pageTitle;
+const title = contactOpen ? seo.contactTitle : pageTitle;
+const description = contactOpen ? seo.contactDescription : pageDescription;
+const resolvedPageType: PageSchemaType = contactOpen ? 'ContactPage' : pageType;
+const resolvedBreadcrumb = contactOpen ? 'Contact' : breadcrumb;
+const resolvedMainEntityId = contactOpen ? '/#organization' : mainEntityId;
+const resolvedExtraGraph = contactOpen ? [] : extraGraph;
 ---
 
 <!doctype html>
@@ -27,7 +48,15 @@ const title = contactOpen ? 'Contact us — Cozm' : pageTitle;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <Seo {title} {description} {noindex} />
+    <Seo
+      {title}
+      {description}
+      {noindex}
+      pageType={resolvedPageType}
+      breadcrumb={resolvedBreadcrumb}
+      mainEntityId={resolvedMainEntityId}
+      extraGraph={resolvedExtraGraph}
+    />
     <!-- Lets CSS hide JS-animated elements before their intro, without hiding them when JS is off. -->
     <script is:inline>document.documentElement.classList.add('js');</script>
     <!-- Page transition (PageTransition.astro): arriving through the curtain, start
