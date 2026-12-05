@@ -25,7 +25,7 @@ export const seo = {
   lang: 'en-IN',
   /** Butter, the page background. */
   themeColor: '#fefdde',
-  ogImage: '/og.jpg',
+  ogImage: '/og.png',
   ogImageAlt: 'COZM — Original media for India’s top 10%',
   /** Square logo for JSON-LD (Google wants ≥112×112). */
   logo: '/icon-512.png',

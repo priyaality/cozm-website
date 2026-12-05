@@ -1,10 +1,9 @@
-// Generates the share image and app icons in public/ from the COZM wordmark
-// (src/assets/images/logo.png). Run after changing the logo or the headline:
+// Generates the app icons in public/ from the COZM wordmark
+// (src/assets/images/logo.png). Run after changing the logo:
 //
 //   bun scripts/og.mjs
 //
 // Writes:
-//   public/og.jpg                1200×630 Open Graph / Twitter card
 //   public/apple-touch-icon.png  180×180 (iOS home screen; opaque, iOS adds the rounding)
 //   public/icon-192.png          192×192 web manifest icon
 //   public/icon-512.png          512×512 web manifest icon
@@ -13,9 +12,7 @@
 // public/favicon.svg is the same "C" traced to vector once with potrace; it is
 // not regenerated here (potrace isn't a project dependency).
 //
-// The headline is SVG text rendered by sharp's librsvg, which can't load the
-// site's self-hosted woff2 fonts, so it uses the system serif (Georgia on macOS).
-// Check the output by eye after running.
+// The share image (public/og.png) is a designed asset, not generated here.
 import sharp from 'sharp';
 import { writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -24,11 +21,7 @@ const root = (p) => fileURLToPath(new URL(`../${p}`, import.meta.url));
 
 const SAND = '#e7dbc9';
 const INK = '#1c1c1c';
-const HEADLINE = ['Original media for', 'India’s top 10%'];
-const KICKER = 'Podcasts · Documentaries · Video essays';
 
-// The PNG has transparent padding; this is the visible wordmark (found with sharp().trim()).
-const WORDMARK = { left: 54, top: 73, width: 230, height: 56 };
 // The "C" alone, for square icons.
 const LETTER_C = { left: 55, top: 73, width: 43, height: 56 };
 
@@ -45,34 +38,6 @@ async function logoPart(region, height) {
     .composite([{ input: mask.data, blend: 'dest-in' }])
     .png()
     .toBuffer({ resolveWithObject: true });
-}
-
-const escape = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-
-// ---------- Open Graph image ----------
-{
-  const W = 1200;
-  const H = 630;
-  const PAD = 80;
-  const logo = await logoPart(WORDMARK, 52);
-  const fontSize = 96;
-  const lineHeight = 100;
-  const lastBaseline = H - PAD - 8;
-  const lines = HEADLINE.map(
-    (line, i) =>
-      `<text x="${PAD - 4}" y="${lastBaseline - (HEADLINE.length - 1 - i) * lineHeight}">${escape(line)}</text>`,
-  ).join('');
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
-    <rect width="100%" height="100%" fill="${SAND}"/>
-    <line x1="0" x2="${W}" y1="${PAD + 52 + 40}" y2="${PAD + 52 + 40}" stroke="${INK}" stroke-width="2"/>
-    <text x="${W - PAD}" y="${PAD + 40}" text-anchor="end" font-family="Helvetica, Arial, sans-serif" font-size="24" letter-spacing="-0.5" fill="${INK}" fill-opacity="0.7">${escape(KICKER)}</text>
-    <g font-family="Georgia, 'Times New Roman', serif" font-size="${fontSize}" letter-spacing="-3" fill="${INK}">${lines}</g>
-  </svg>`;
-  await sharp(Buffer.from(svg))
-    .composite([{ input: logo.data, left: PAD, top: PAD }])
-    .flatten({ background: SAND })
-    .jpeg({ quality: 85, mozjpeg: true })
-    .toFile(root('public/og.jpg'));
 }
 
 // ---------- Square icons: the "C" on sand ----------
@@ -112,4 +77,4 @@ await sharp(await icon(512)).toFile(root('public/icon-512.png'));
   await writeFile(root('public/favicon.ico'), Buffer.concat([header, png]));
 }
 
-console.log('Wrote public/og.jpg, apple-touch-icon.png, icon-192.png, icon-512.png, favicon.ico');
+console.log('Wrote public/apple-touch-icon.png, icon-192.png, icon-512.png, favicon.ico');
