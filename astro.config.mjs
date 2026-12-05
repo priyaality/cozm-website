@@ -3,9 +3,8 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
-// Production is https://cozm.in at the root. The GitHub Pages deploy overrides both
-// (SITE_URL=https://priyaality.github.io BASE_PATH=/cozm-website); internal links go
-// through withBase() in src/lib/paths.ts so they follow `base`.
+// Production is https://cozm.in at the root. Staging/sub-path previews can override
+// SITE_URL and BASE_PATH; internal links go through withBase() in src/lib/paths.ts.
 const site = process.env.SITE_URL || 'https://cozm.in';
 const base = process.env.BASE_PATH || '/';
 

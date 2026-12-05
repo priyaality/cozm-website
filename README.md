@@ -16,12 +16,11 @@ bun run build    # static site in dist/
 
 ## Deploy
 
-- **Now:** GitHub Pages at https://priyaality.github.io/cozm-website/, on every push to `main`
-  (`.github/workflows/deploy.yml`, built with `SITE_URL` / `BASE_PATH` for the sub-path).
-- **Later:** Cloudflare Workers static assets at https://cozm.in (`wrangler.jsonc`, `public/_headers`).
-  The default build already targets `https://cozm.in` at `/`.
+- **Production:** Cloudflare Workers static assets at https://cozm.in (`wrangler.jsonc`, `public/_headers`),
+  auto-deployed via Cloudflare Workers Builds on every push to `main` (`bun run build` → `bun run cf:deploy`).
+  The default build targets `https://cozm.in` at `/` (overridable via `SITE_URL` / `BASE_PATH`).
 
-Internal links go through `withBase()` (`src/lib/paths.ts`) so they work under either base.
+Internal links go through `withBase()` (`src/lib/paths.ts`) so sub-path previews work if `BASE_PATH` is set.
 `ci.yml` runs check, lint, format:check and build on PRs and pushes to `main`.
 
 ## Tokens

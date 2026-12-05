@@ -5,8 +5,8 @@
  * Rendered once by BaseLayout.
  *
  * Absolute URLs are built from `site` + `base` in astro.config, never a
- * hard-coded host. Any host other than cozm.in (e.g. the GitHub Pages
- * preview) is marked noindex, as is a page passing `noindex`.
+ * hard-coded host. Any host other than cozm.in (e.g. staging/preview
+ * deploys) is marked noindex, as is a page passing `noindex`.
  */
 import { isProductionSite, seo } from '../../data/seo';
 import { withBase } from '../../lib/paths';

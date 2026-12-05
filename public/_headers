@@ -1,5 +1,4 @@
 # Response headers for the Cloudflare Workers static-assets deploy (wrangler.jsonc).
-# GitHub Pages ignores this file.
 #
 # No script/style CSP: the pages rely on inline scripts (`is:inline`, `define:vars`) and
 # inline styles, so a useful policy needs hashes and its own pass. The CSP below only

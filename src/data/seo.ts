@@ -5,7 +5,7 @@
  */
 import { team } from './site';
 
-/** The only host search engines may index. Every other deploy (GitHub Pages previews) is noindex. */
+/** The only host search engines may index. Every other deploy (staging/preview builds) is noindex. */
 const PRODUCTION_HOSTNAME = 'cozm.in';
 
 export const isProductionSite = (site: URL | undefined): boolean => site?.hostname === PRODUCTION_HOSTNAME;

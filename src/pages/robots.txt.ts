@@ -4,7 +4,7 @@ import { withBase } from '../lib/paths';
 
 /**
  * robots.txt — open to every crawler on the production host (cozm.in), with the
- * sitemap; closed everywhere else (GitHub Pages previews) so a preview can't be
+ * sitemap; closed everywhere else (staging/preview builds) so a preview can't be
  * indexed alongside the real site. Pages also carry a matching robots meta.
  */
 export const GET: APIRoute = ({ site }) => {
